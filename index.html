@@ -104,18 +104,9 @@
   <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-indigo-100/80 shadow-xs">
     <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm">
-          <!-- Takvim SVG İkonu -->
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
+        <img src="https://iuunal.github.io/ajandam/icon.png" alt="Ajandam" class="w-11 h-11 rounded-xl object-contain shadow-sm bg-white p-0.5" onerror="this.onerror=null;this.src='icon.png';" />
         <div>
           <h1 class="text-xl font-bold leading-tight text-slate-900 tracking-tight">Ajandam</h1>
-          <div class="flex items-center gap-1.5 text-xs text-slate-600 font-medium">
-            <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
-            <span id="syncStatusText">Bağlanıyor...</span>
-          </div>
         </div>
       </div>
 
@@ -136,13 +127,6 @@
           <span id="notifyPermDot" class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-white"></span>
         </button>
 
-        <button id="btnOpenSyncModal" title="Cihazlar Arası Anlık Eşitleme" class="p-2.5 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition text-xs font-semibold flex items-center gap-1.5">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-          </svg>
-          <span class="hidden sm:inline">Eşitle</span>
-        </button>
-
         <button id="btnOpenAddModal" class="px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-medium shadow-sm transition flex items-center gap-1.5">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -158,17 +142,17 @@
 
     <!-- Hızlı Özet Kartları (Sadeleştirilmiş 3 Kart) -->
     <section class="grid grid-cols-3 gap-2">
-      <div class="bg-gradient-to-br from-indigo-500 to-violet-600 text-white rounded-2xl p-2 shadow-sm">
-        <p class="text-[11px] text-indigo-100 font-medium">Toplam Görev</p>
-        <p id="statTotal" class="text-lg font-bold leading-tight">0</p>
+      <div class="bg-sky-50 border border-sky-200/80 text-sky-900 rounded-2xl p-2 shadow-sm">
+        <p class="text-[11px] text-sky-600 font-medium">Toplam Görev</p>
+        <p id="statTotal" class="text-lg font-bold leading-tight text-sky-700">0</p>
       </div>
-      <div class="bg-gradient-to-br from-rose-500 to-orange-500 text-white rounded-2xl p-2 shadow-sm">
-        <p class="text-[11px] text-rose-100 font-medium">Aktif Görev</p>
-        <p id="statActive" class="text-lg font-bold leading-tight">0</p>
+      <div class="bg-rose-50 border border-rose-200/80 text-rose-900 rounded-2xl p-2 shadow-sm">
+        <p class="text-[11px] text-rose-600 font-medium">Aktif Görev</p>
+        <p id="statActive" class="text-lg font-bold leading-tight text-rose-700">0</p>
       </div>
-      <div class="bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-2xl p-2 shadow-sm">
-        <p class="text-[11px] text-emerald-100 font-medium">Tamamlanan</p>
-        <p id="statCompleted" class="text-lg font-bold leading-tight">0</p>
+      <div class="bg-emerald-50 border border-emerald-200/80 text-emerald-900 rounded-2xl p-2 shadow-sm">
+        <p class="text-[11px] text-emerald-600 font-medium">Tamamlanan</p>
+        <p id="statCompleted" class="text-lg font-bold leading-tight text-emerald-700">0</p>
       </div>
     </section>
 
@@ -257,9 +241,10 @@
 
   </main>
 
-  <!-- Alt Bilgi (Kullanıcı ID) -->
+  <!-- Alt Bilgi -->
   <footer class="max-w-5xl w-full mx-auto px-4 py-2 text-center text-[11px] text-slate-400">
-    Cihaz Kimliği: <span id="userIdDisplay" class="font-mono text-slate-500">yükleniyor...</span>
+    Bu uygulama İlhan Uğur ÜNAL'a aittir
+    <span id="userIdDisplay" class="hidden"></span>
   </footer>
 
   <!-- GÖREV EKLEME / DÜZENLEME MODALI -->
@@ -463,40 +448,21 @@
     </div>
   </div>
 
-  <!-- Bildirim Ayarları & Test Modalı -->
-  <div id="notifySettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-        <h2 class="text-base font-bold text-slate-900">Bildirim İzni ve Ayarlar</h2>
-        <button id="btnCloseNotifySettings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
+  <!-- Geçmiş Tarih/Saat Uyarı Modalı -->
+  <div id="pastDateModal" class="hidden fixed inset-0 z-[60] bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-2xl shadow-xl border border-amber-200 p-5 text-center space-y-4">
+      <div class="w-11 h-11 mx-auto rounded-full bg-amber-50 text-amber-600 flex items-center justify-center">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
       </div>
-      <div class="p-5 space-y-4">
-        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-          <p id="notifyPermLabel" class="text-xs text-slate-600 font-medium">Tarayıcı bildirimleri için izin bekleniyor.</p>
-          <button id="btnRequestNotifyPerm" type="button" class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex-shrink-0 transition">İzin Ver</button>
-        </div>
-
-        <div class="flex items-center justify-between py-1">
-          <div>
-            <p class="text-sm font-semibold text-slate-800">Sesli Uyarı</p>
-            <p class="text-xs text-slate-500">Yüksek ve orta öncelikli bildirimlerde ses çalar.</p>
-          </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input id="toggleSoundEnabled" type="checkbox" class="sr-only peer" checked />
-            <div class="w-10 h-6 bg-slate-300 rounded-full peer peer-checked:bg-indigo-600 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-4"></div>
-          </label>
-        </div>
-
-        <div class="space-y-2 pt-2 border-t border-slate-100">
-          <p class="text-xs font-semibold text-slate-700">Örnek Bildirimi Test Et</p>
-          <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-test-priority="high" class="btn-test-notify py-2 px-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition">Yüksek (Acil)</button>
-            <button type="button" data-test-priority="med" class="btn-test-notify py-2 px-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold transition">Orta (Normal)</button>
-            <button type="button" data-test-priority="low" class="btn-test-notify py-2 px-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold transition">Düşük (Sessiz)</button>
-          </div>
-        </div>
+      <div class="space-y-1">
+        <h3 class="text-base font-bold text-slate-900">Geçmiş Tarih / Saat</h3>
+        <p class="text-xs text-slate-500">Seçtiğiniz tarih veya saat şu anki zamandan daha önce. Yine de kaydetmek istiyor musunuz?</p>
+      </div>
+      <div class="flex items-center justify-center gap-2">
+        <button id="btnCancelPastDate" type="button" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">Tarihi Düzelt</button>
+        <button id="btnConfirmPastDate" type="button" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition">Yine de Kaydet</button>
       </div>
     </div>
   </div>
@@ -552,6 +518,40 @@
     </div>
   </div>
 
+  <!-- Bildirim İzni ve Ayarları Modalı -->
+  <div id="notifySettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl border border-slate-200 p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Bildirim Ayarları</h3>
+        <button id="btnCloseNotifySettings" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+        <p id="notifyPermLabel" class="text-xs text-slate-600 font-medium">Tarayıcı bildirimleri için izin bekleniyor.</p>
+        <button id="btnRequestNotifyPerm" type="button" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">Bildirim İzni Ver</button>
+      </div>
+
+      <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+        <span class="text-xs font-semibold text-slate-700">Sesli Uyarı</span>
+        <label class="relative inline-flex items-center cursor-pointer">
+          <input id="toggleSoundEnabled" type="checkbox" class="sr-only peer" checked />
+          <div class="w-9 h-5 bg-slate-300 rounded-full peer peer-checked:bg-slate-900 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-4"></div>
+        </label>
+      </div>
+
+      <div class="space-y-1.5">
+        <p class="text-[11px] font-semibold text-slate-500">Test Bildirimi Gönder</p>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-test-priority="high" class="btn-test-notify py-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold hover:bg-rose-100 transition">Yüksek</button>
+          <button type="button" data-test-priority="med" class="btn-test-notify py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold hover:bg-indigo-100 transition">Orta</button>
+          <button type="button" data-test-priority="low" class="btn-test-notify py-1.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold hover:bg-emerald-100 transition">Düşük</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Uygulama & Firebase Mantığı -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -559,28 +559,39 @@
     import { getFirestore, collection, doc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // Global ortam değişkenlerini güvenli şekilde al
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-    const hasFirebaseConfig = typeof __firebase_config !== 'undefined';
-
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'ajandam-665bb';
+    const DEFAULT_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAu0Kmvk6a0E4v7UydLqNBnYLN0dPb7Bwo",
+      authDomain: "ajandam-665bb.firebaseapp.com",
+      projectId: "ajandam-665bb",
+      storageBucket: "ajandam-665bb.firebasestorage.app",
+      messagingSenderId: "1062393890132",
+      appId: "1:1062393890132:web:107d32c9a11ef40f0874c1"
+    };
+    const hasFirebaseConfig = true;
     let db = null;
     let auth = null;
     let currentUser = null;
-    let tasks = [];
     let unsubscribeSnapshot = null;
-
-    // Filtre ve Görünüm Durumu
+    let tasks = [];
     let activeTab = 'calendar';
     let filterPriority = 'all';
     let filterStatus = 'all';
     let searchQuery = '';
     let pendingDeleteId = null;
-
-    // Takvim Durumu
+    let pendingPastTaskObj = null;
+    let pendingPastExisting = false;
     const todayStr = new Date().toISOString().split('T')[0];
     let calendarDate = new Date();
     let selectedCalendarDate = todayStr;
     let miniCalDate = new Date();
     let miniEndCalDate = new Date();
+    // Takvimde basılı tutarak çoklu gün seçimi durumu
+    let isRangeSelecting = false;
+    let rangeStartDate = null;
+    let rangeEndDate = null;
+    let longPressTimer = null;
+    let suppressNextDayClick = false;
     // Akıllı Bildirim Durumu (localStorage ile mükerrer önleme ve ayarlar)
     const LOCAL_TASKS_KEY = 'ajanda_local_tasks_v1';
     const NOTIFY_SOUND_KEY = 'ajanda_notify_sound';
@@ -757,84 +768,29 @@
               n.close();
             };
           } catch (e) {
-            console.warn('Tarayıcı bildirimi açılamadı:', e);
+            console.warn('Sistem bildirimi açılamadı:', e);
           }
         }
       }
 
-      // 2) Sesli Uyarı
+      // 2) Sesli Uyarı ve Uygulama İçi Görsel Bildirim
       if (task.priority === 'high') {
+        activeUrgentTaskId = task.id;
+        document.getElementById('urgentAlertTitle').textContent = task.title;
+        document.getElementById('urgentAlertMeta').textContent = bodyText;
+        document.getElementById('urgentAlertBanner').classList.remove('hidden');
         startUrgentAlarm();
       } else {
         playNotificationSound(task.priority);
-      }
-
-      // 3) Uygulama İçi Görsel Bildirim
-      if (task.priority === 'high') {
-        activeUrgentTaskId = task.id;
-        const banner = document.getElementById('urgentAlertBanner');
-        const inner = document.getElementById('urgentAlertInner');
-        document.getElementById('urgentAlertTitle').textContent = task.title;
-        document.getElementById('urgentAlertMeta').textContent = bodyText;
-        inner.className = 'max-w-3xl mx-auto pointer-events-auto rounded-2xl shadow-2xl border-2 text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-alert-pulse bg-gradient-to-r from-rose-600 to-red-600 border-rose-300';
-        banner.classList.remove('hidden');
-      } else if (task.priority === 'med') {
-        showNotificationCard(task, styleInfo, bodyText, 10000);
-      } else {
-        showNotificationCard(task, styleInfo, bodyText, 7000);
-      }
-    }
-
-    function showNotificationCard(task, styleInfo, bodyText, durationMs) {
-      const stack = document.getElementById('notificationStack');
-      if (!stack) return;
-      const card = document.createElement('div');
-      card.className = `pointer-events-auto bg-white border border-slate-200 border-l-4 ${styleInfo.border} rounded-xl shadow-lg p-3 flex items-start justify-between gap-2 transition`;
-      card.innerHTML = `
-        <div class="min-w-0">
-          <p class="text-xs font-bold text-slate-900 truncate">${task.title}</p>
-          <p class="text-[11px] text-slate-500 mt-0.5">${bodyText}</p>
-        </div>
-        <button type="button" class="text-slate-400 hover:text-slate-700 p-0.5">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      `;
-      card.querySelector('button').addEventListener('click', () => card.remove());
-      stack.appendChild(card);
-      setTimeout(() => { if (card.parentNode) card.remove(); }, durationMs);
-    }
-
-    // Yaklaşan görevleri periyodik kontrol et (her 15 saniyede bir)
-    function checkDueReminders() {
-      const now = Date.now();
-      const sent = getSentNotifications();
-
-      tasks.forEach(task => {
-        if (task.completed || !task.reminderEnabled || !task.date) return;
-
-        // Erteleme (Snooze) kontrolü
-        if (snoozedUntilMap[task.id]) {
-          if (now >= snoozedUntilMap[task.id]) {
-            delete snoozedUntilMap[task.id];
-            triggerSmartNotification(task);
-          }
-          return;
+        const stack = document.getElementById('notificationStack');
+        if (stack) {
+          const item = document.createElement('div');
+          item.className = `pointer-events-auto rounded-2xl shadow-lg border bg-white p-3 text-xs border-l-4 ${styleInfo.border}`;
+          item.innerHTML = `<p class="font-bold text-slate-900 truncate">${task.title}</p><p class="text-slate-500 mt-0.5">${bodyText}</p>`;
+          stack.appendChild(item);
+          setTimeout(() => item.remove(), 6000);
         }
-
-        const timePart = task.time || '09:00';
-        const targetTime = new Date(`${task.date}T${timePart}:00`).getTime();
-        if (isNaN(targetTime)) return;
-
-        const minsBefore = parseInt(task.reminderMinutes ?? 15, 10);
-        const triggerAt = targetTime - minsBefore * 60 * 1000;
-        const sentKey = `${task.id}_${task.date}_${timePart}_${minsBefore}`;
-
-        // Hatırlatma zamanı geldiyse ve görev 6 saatten fazla geçmediyse tetikle
-        if (now >= triggerAt && now <= targetTime + 6 * 60 * 60 * 1000 && !sent[sentKey]) {
-          markNotificationSent(sentKey);
-          triggerSmartNotification(task);
-        }
-      });
+      }
     }
 
     // Sadeleşmiş ve Canlı Renk Haritası (Önceliğe göre)
@@ -859,11 +815,13 @@
     }
 
     function setSyncStatus(mode, text) {
-      syncStatusText.textContent = text;
-      syncDot.className = 'inline-block w-2 h-2 rounded-full ' + (
-        mode === 'online' ? 'bg-emerald-500' :
-        mode === 'error' ? 'bg-red-500' : 'bg-amber-400'
-      );
+      if (syncStatusText) syncStatusText.textContent = text;
+      if (syncDot) {
+        syncDot.className = 'inline-block w-2 h-2 rounded-full ' + (
+          mode === 'online' ? 'bg-emerald-500' :
+          mode === 'error' ? 'bg-red-500' : 'bg-amber-400'
+        );
+      }
     }
 
     // Tarihi okunaklı Türkçe formata çevir
@@ -888,13 +846,15 @@
           return (a.time || '23:59').localeCompare(b.time || '23:59');
         });
         setSyncStatus('online', sharedSyncCode ? `Kayıtlı: ${sharedSyncCode}` : 'Cihazda Kayıtlı');
-        userIdDisplay.textContent = 'kalici-cihaz';
+        if (userIdDisplay) userIdDisplay.textContent = 'kalici-cihaz';
         render();
         return;
       }
 
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = (typeof __firebase_config !== 'undefined')
+          ? JSON.parse(__firebase_config)
+          : DEFAULT_FIREBASE_CONFIG;
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
@@ -912,7 +872,7 @@
             setSyncStatus('offline', 'Giriş Bekleniyor');
             return;
           }
-          userIdDisplay.textContent = user.uid;
+          if (userIdDisplay) userIdDisplay.textContent = user.uid;
           setSyncStatus('online', 'Bulut Senkronize');
           subscribeTasks(user.uid);
         });
@@ -925,22 +885,16 @@
 
     // Firestore gerçek zamanlı dinleme (Rule 1 & Rule 2 uyumlu)
     const SYNC_CODE_KEY = 'ajanda_shared_sync_code';
-    let sharedSyncCode = localStorage.getItem(SYNC_CODE_KEY) || '';
+    let sharedSyncCode = localStorage.getItem(SYNC_CODE_KEY) || 'ugur_ajanda_ortak';
 
     function getTasksCollectionRef(uid) {
-      if (sharedSyncCode) {
-        const safeCode = sharedSyncCode.replace(/[^a-zA-Z0-9_-]/g, '_');
-        return collection(db, 'artifacts', appId, 'public', 'data', `ajanda_${safeCode}`);
-      }
-      return collection(db, 'artifacts', appId, 'users', uid, 'tasks');
+      const safeCode = (sharedSyncCode || 'ugur_ajanda_ortak').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return collection(db, 'artifacts', appId, 'public', 'data', `ajanda_${safeCode}`);
     }
 
     function getTaskDocRef(uid, taskId) {
-      if (sharedSyncCode) {
-        const safeCode = sharedSyncCode.replace(/[^a-zA-Z0-9_-]/g, '_');
-        return doc(db, 'artifacts', appId, 'public', 'data', `ajanda_${safeCode}`, taskId);
-      }
-      return doc(db, 'artifacts', appId, 'users', uid, 'tasks', taskId);
+      const safeCode = (sharedSyncCode || 'ugur_ajanda_ortak').replace(/[^a-zA-Z0-9_-]/g, '_');
+      return doc(db, 'artifacts', appId, 'public', 'data', `ajanda_${safeCode}`, taskId);
     }
 
     function subscribeTasks(uid) {
@@ -1207,15 +1161,19 @@
           ? 'bg-pink-100 hover:bg-pink-200/70 border-pink-300'
           : isWeekend
             ? 'bg-pink-50 hover:bg-pink-100/70 border-pink-200'
-            : dayTasks.length > 0
-              ? 'bg-sky-50 hover:bg-sky-100/70 border-sky-200'
-              : 'bg-white hover:bg-slate-50 border-slate-200';
+            : dayTasks.length >= 4
+              ? 'bg-sky-300 hover:bg-sky-400/70 border-sky-400'
+              : dayTasks.length === 3
+                ? 'bg-sky-200 hover:bg-sky-300/70 border-sky-300'
+                : dayTasks.length === 2
+                  ? 'bg-sky-100 hover:bg-sky-200/70 border-sky-200'
+                  : dayTasks.length === 1
+                    ? 'bg-sky-50 hover:bg-sky-100/70 border-sky-200'
+                    : 'bg-white hover:bg-slate-50 border-slate-200';
 
         const cell = document.createElement('div');
-        cell.className = `group min-h-[3.5rem] sm:min-h-[4.25rem] p-1 rounded-xl border text-left flex flex-col justify-between gap-0.5 cursor-pointer transition ${cellBg} ${
-          isSelected ? 'border-slate-900 ring-1 ring-slate-900' :
-          isToday ? 'border-slate-500 ring-1 ring-slate-400' : ''
-        }`;
+        cell.dataset.date = dateStr;
+        cell.className = `calendar-day-cell group min-h-[3.5rem] sm:min-h-[4.25rem] p-1 sm:p-1.5 rounded-xl border transition cursor-pointer flex flex-col gap-1 select-none touch-none ${cellBg} ${isSelected ? 'ring-2 ring-indigo-500 border-indigo-400' : ''}`;
 
         // Üst satır: Gün numarası ve hızlı '+' butonu
         const headerRow = document.createElement('div');
@@ -1293,15 +1251,91 @@
 
         // Gün hücresine tıklayınca takvimin altında o günün görevlerini listele
         cell.addEventListener('click', () => {
+          if (suppressNextDayClick) {
+            suppressNextDayClick = false;
+            return;
+          }
           selectedCalendarDate = dateStr;
           renderCalendarView();
         });
+
+        // Basılı tutarak (fare veya dokunma) çoklu gün seçimi başlat
+        cell.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          clearTimeout(longPressTimer);
+          longPressTimer = setTimeout(() => {
+            isRangeSelecting = true;
+            suppressNextDayClick = true;
+            rangeStartDate = dateStr;
+            rangeEndDate = dateStr;
+            updateRangeHighlight();
+          }, 300);
+        });
+
+        cell.addEventListener('pointerenter', () => {
+          if (isRangeSelecting && rangeStartDate) {
+            rangeEndDate = dateStr;
+            updateRangeHighlight();
+          }
+        });
+
         grid.appendChild(cell);
       }
 
       // Takvimin altındaki seçili gün görevleri listesini güncelle
       renderSelectedDayTasks();
     }
+
+    function updateRangeHighlight() {
+      const cells = document.querySelectorAll('#calendarGrid .calendar-day-cell');
+      if (!isRangeSelecting || !rangeStartDate || !rangeEndDate) {
+        cells.forEach(c => c.classList.remove('ring-2', 'ring-indigo-500', '!bg-indigo-100'));
+        return;
+      }
+      const start = rangeStartDate <= rangeEndDate ? rangeStartDate : rangeEndDate;
+      const end = rangeStartDate <= rangeEndDate ? rangeEndDate : rangeStartDate;
+      cells.forEach(c => {
+        const d = c.dataset.date;
+        if (d >= start && d <= end) {
+          c.classList.add('ring-2', 'ring-indigo-500', '!bg-indigo-100');
+        } else {
+          c.classList.remove('ring-2', 'ring-indigo-500', '!bg-indigo-100');
+        }
+      });
+    }
+
+    document.getElementById('calendarGrid').addEventListener('pointermove', (e) => {
+      if (!isRangeSelecting) return;
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      const cell = el ? el.closest('.calendar-day-cell') : null;
+      if (cell && cell.dataset.date && cell.dataset.date !== rangeEndDate) {
+        rangeEndDate = cell.dataset.date;
+        updateRangeHighlight();
+      }
+    });
+
+    function finishRangeSelection() {
+      clearTimeout(longPressTimer);
+      if (!isRangeSelecting) return;
+      const start = rangeStartDate <= rangeEndDate ? rangeStartDate : rangeEndDate;
+      const end = rangeStartDate <= rangeEndDate ? rangeEndDate : rangeStartDate;
+      isRangeSelecting = false;
+      rangeStartDate = null;
+      rangeEndDate = null;
+      updateRangeHighlight();
+
+      if (start) {
+        selectedCalendarDate = start;
+        openModal(null, start);
+        if (end && end > start) {
+          setTaskEndDate(end);
+        }
+      }
+    }
+
+    document.addEventListener('pointerup', finishRangeSelection);
+    document.addEventListener('pointercancel', finishRangeSelection);
 
     function renderSelectedDayTasks() {
       const titleEl = document.getElementById('selectedDayTitle');
@@ -1725,6 +1759,47 @@
       renderCalendarView();
     });
 
+    // Geçmiş tarih/saat kontrolü
+    function isDateTimeInPast(dateStr, timeStr, endDateStr) {
+      if (!dateStr) return false;
+      const now = new Date();
+      if (endDateStr && endDateStr >= dateStr) {
+        const endOfDay = new Date(`${endDateStr}T23:59:59`);
+        return endOfDay.getTime() < now.getTime();
+      }
+      if (timeStr) {
+        const target = new Date(`${dateStr}T${timeStr}:00`);
+        return target.getTime() < now.getTime();
+      }
+      const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const selectedOnly = new Date(y, m - 1, d).getTime();
+      return selectedOnly < todayOnly;
+    }
+
+    async function commitTaskSave(taskObj, isExisting) {
+      await saveTask(taskObj);
+      closeModal();
+      showToast(isExisting ? 'Görev güncellendi.' : 'Görev eklendi.');
+    }
+
+    const pastDateModal = document.getElementById('pastDateModal');
+    document.getElementById('btnCancelPastDate').addEventListener('click', () => {
+      pendingPastTaskObj = null;
+      pendingPastExisting = false;
+      pastDateModal.classList.add('hidden');
+    });
+    document.getElementById('btnConfirmPastDate').addEventListener('click', async () => {
+      pastDateModal.classList.add('hidden');
+      if (pendingPastTaskObj) {
+        const obj = pendingPastTaskObj;
+        const isExisting = pendingPastExisting;
+        pendingPastTaskObj = null;
+        pendingPastExisting = false;
+        await commitTaskSave(obj, isExisting);
+      }
+    });
+
     taskForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const id = document.getElementById('editTaskId').value || ('task_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7));
@@ -1732,6 +1807,7 @@
       const startDate = taskDateInput.value || todayStr;
       const rawEndDate = document.getElementById('taskEndDate').value || '';
       const endDate = (rawEndDate && rawEndDate >= startDate) ? rawEndDate : '';
+      const timeVal = endDate ? '' : (document.getElementById('taskTime').value || '');
 
       const reminderEnabled = taskReminderEnabled.checked;
       const reminderMinutes = taskReminderSelect.value === 'custom'
@@ -1745,48 +1821,25 @@
         priority: document.querySelector('input[name="taskPriority"]:checked').value,
         date: startDate,
         endDate,
-        time: endDate ? '' : (document.getElementById('taskTime').value || ''),
+        time: timeVal,
         note: '',
         completed: existing ? Boolean(existing.completed) : false,
         reminderEnabled,
         reminderMinutes,
         updatedAt: Date.now()
       };
-      await saveTask(taskObj);
-      closeModal();
-      showToast(existing ? 'Görev güncellendi.' : 'Görev eklendi.');
+
+      if (isDateTimeInPast(startDate, timeVal, endDate)) {
+        pendingPastTaskObj = taskObj;
+        pendingPastExisting = Boolean(existing);
+        pastDateModal.classList.remove('hidden');
+        return;
+      }
+
+      await commitTaskSave(taskObj, Boolean(existing));
     });
 
     // Bildirim Ayarları Modalı ve Yüksek Öncelikli Uyarı Bandı olayları
-    const syncModal = document.getElementById('syncModal');
-    const syncCodeInput = document.getElementById('syncCodeInput');
-    document.getElementById('btnOpenSyncModal').addEventListener('click', () => {
-      syncCodeInput.value = sharedSyncCode;
-      syncModal.classList.remove('hidden');
-    });
-    document.getElementById('btnCloseSyncModal').addEventListener('click', () => {
-      syncModal.classList.add('hidden');
-    });
-    document.getElementById('btnSaveSyncCode').addEventListener('click', () => {
-      const val = syncCodeInput.value.trim();
-      if (!val) {
-        showToast('Lütfen bir Ajanda Kodu girin.');
-        return;
-      }
-      sharedSyncCode = val;
-      localStorage.setItem(SYNC_CODE_KEY, sharedSyncCode);
-      syncModal.classList.add('hidden');
-      if (db && currentUser) subscribeTasks(currentUser.uid);
-      showToast('Ortak Ajanda Kodu kaydedildi!');
-    });
-    document.getElementById('btnResetSyncCode').addEventListener('click', () => {
-      sharedSyncCode = '';
-      localStorage.removeItem(SYNC_CODE_KEY);
-      syncModal.classList.add('hidden');
-      if (db && currentUser) subscribeTasks(currentUser.uid);
-      showToast('Sadece bu cihaza özel moda geçildi.');
-    });
-
     const notifySettingsModal = document.getElementById('notifySettingsModal');
     document.getElementById('btnOpenNotifySettings').addEventListener('click', () => {
       updateNotifyPermUI();
@@ -1911,6 +1964,30 @@
         });
       }
     })();
+
+    // Zamanı gelen hatırlatmaları kontrol et
+    function checkDueReminders() {
+      const now = Date.now();
+      const sent = getSentNotifications();
+      tasks.forEach(task => {
+        if (!task || task.completed || !task.reminderEnabled || !task.date) return;
+        const snoozedUntil = snoozedUntilMap[task.id];
+        if (snoozedUntil && now < snoozedUntil) return;
+
+        const timeStr = task.time || '09:00';
+        const targetTime = new Date(`${task.date}T${timeStr}:00`).getTime();
+        if (isNaN(targetTime)) return;
+
+        const offsetMs = (parseInt(task.reminderMinutes ?? 15, 10) || 0) * 60 * 1000;
+        const notifyAt = targetTime - offsetMs;
+        const key = `${task.id}_${notifyAt}`;
+
+        if (now >= notifyAt && now <= targetTime + 60 * 1000 && !sent[key]) {
+          markNotificationSent(key);
+          triggerSmartNotification(task);
+        }
+      });
+    }
 
     updateNotifyPermUI();
     initCloud();
