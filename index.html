@@ -30,9 +30,14 @@
           <span id="syncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Yerel</span>
         </div>
       </div>
-      <button id="btnOpenAddModal" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-medium shadow-sm transition">
-        + Yeni Görev
-      </button>
+      <div class="flex items-center gap-2">
+        <button id="btnOpenNotifyModal" type="button" title="Bildirim Ayarları" aria-label="Bildirim Ayarları" class="w-9 h-9 rounded-xl border border-indigo-200 bg-white hover:bg-indigo-50 text-indigo-700 text-base shadow-2xs transition flex items-center justify-center">
+          🔔
+        </button>
+        <button id="btnOpenAddModal" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-medium shadow-sm transition">
+          + Yeni Görev
+        </button>
+      </div>
     </div>
   </header>
 
@@ -107,6 +112,11 @@
     </section>
   </main>
 
+  <!-- Alt Bilgi -->
+  <footer class="mt-4 py-3 text-center text-xs font-medium text-slate-500 border-t border-indigo-100/80 bg-white/60">
+    Bu uygulama İlhan Uğur ÜNAL'a aittir.
+  </footer>
+
   <!-- Görev Modalı -->
   <div id="taskModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
@@ -180,6 +190,83 @@
           <button type="submit" class="px-5 py-2 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">Kaydet</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Bildirim Ayarları Modalı -->
+  <div id="notifyModal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white/95 backdrop-blur w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-100 overflow-hidden">
+      <div class="flex items-center justify-between px-5 pt-5 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm">🔔</span>
+          <h2 class="text-sm font-bold text-slate-900 tracking-tight">Bildirimler</h2>
+        </div>
+        <button id="btnCloseNotifyModal" type="button" class="w-7 h-7 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-600 flex items-center justify-center text-xs transition">✕</button>
+      </div>
+
+      <div class="px-5 pb-5 space-y-2.5">
+        <div class="px-3.5 py-2.5 rounded-2xl bg-slate-50/80 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-semibold text-slate-800">Tarayıcı İzni</p>
+            <p id="notifyPermStatus" class="text-[11px] text-slate-500">Kontrol ediliyor...</p>
+          </div>
+          <button id="btnRequestNotifyPerm" type="button" class="px-3 py-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold transition">İzin Ver</button>
+        </div>
+
+        <label class="px-3.5 py-2.5 rounded-2xl hover:bg-slate-50 flex items-center justify-between cursor-pointer transition">
+          <span class="text-xs font-medium text-slate-700">Titreşim</span>
+          <input id="settingVibrate" type="checkbox" class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-200 rounded-full relative peer-checked:bg-indigo-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+
+        <label class="px-3.5 py-2.5 rounded-2xl hover:bg-slate-50 flex items-center justify-between cursor-pointer transition">
+          <span class="text-xs font-medium text-slate-700">Sesli Uyarı</span>
+          <input id="settingSound" type="checkbox" class="sr-only peer" />
+          <div class="w-9 h-5 bg-slate-200 rounded-full relative peer-checked:bg-indigo-600 transition-colors after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-4 after:w-4 after:shadow-xs after:transition-transform peer-checked:after:translate-x-4"></div>
+        </label>
+
+        <div class="px-3.5 py-2 rounded-2xl flex items-center justify-between gap-3">
+          <span class="text-xs font-medium text-slate-700">Varsayılan Süre</span>
+          <select id="settingDefaultReminder" class="px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-200">
+            <option value="5">5 dk önce</option>
+            <option value="15">15 dk önce</option>
+            <option value="30">30 dk önce</option>
+            <option value="45">45 dk önce</option>
+            <option value="60">1 saat önce</option>
+          </select>
+        </div>
+
+        <div class="pt-2 flex items-center justify-between gap-2">
+          <button id="btnTestNotify" type="button" class="px-3 py-2 rounded-xl text-indigo-600 hover:bg-indigo-50 text-xs font-semibold transition">Test Et</button>
+          <div class="flex items-center gap-1.5">
+            <button id="btnCancelNotifyModal" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-slate-500 hover:bg-slate-100 transition">Vazgeç</button>
+            <button id="btnSaveNotifySettings" type="button" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 shadow-xs transition">Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Mesaj Kutusu (Tamam / Ertele) -->
+  <div id="alertModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div id="alertModalCard" class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-rose-200/80">
+      <div id="alertModalHeader" class="px-4 py-1.5 bg-gradient-to-r from-rose-600 to-red-600 text-white flex items-center justify-center gap-2 relative">
+        <span class="text-sm">🔔</span>
+        <h3 id="alertModalTitle" class="text-xs sm:text-sm font-bold tracking-wide">
+          <span>Hatırlatma</span>
+        </h3>
+        <button id="btnCloseAlertModal" type="button" class="absolute right-3 text-white/85 hover:text-white text-sm px-1">✕</button>
+      </div>
+      <div class="px-6 py-2.5 space-y-2.5 text-center">
+        <div class="space-y-0.5">
+          <p id="alertModalBody" class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight break-words"></p>
+          <p id="alertModalSub" class="text-xs font-medium text-slate-600"></p>
+        </div>
+        <div class="grid grid-cols-2 gap-3 pt-0.5">
+          <button id="btnAlertSnooze" type="button" onclick="snoozeAlert(5)" class="py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition">Ertele (5 dk)</button>
+          <button id="btnAlertOk" type="button" class="py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition">Tamam</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -835,7 +922,11 @@
     function renderListView() {
       const view = document.getElementById('listView');
       view.innerHTML = '';
-      const list = getFilteredTasks();
+      const list = [...getFilteredTasks()].sort((a, b) => {
+        const keyA = `${a.date || '9999-12-31'} ${a.time || '23:59'}`;
+        const keyB = `${b.date || '9999-12-31'} ${b.time || '23:59'}`;
+        return keyA.localeCompare(keyB);
+      });
       if (!list.length) {
         view.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-400">Görev bulunamadı.</div>';
         return;
@@ -892,7 +983,7 @@
       document.getElementById('taskEndDate').value = '';
       document.getElementById('taskTime').value = '';
       document.getElementById('taskReminderEnabled').checked = false;
-      document.getElementById('taskReminderSelect').value = '15';
+      document.getElementById('taskReminderSelect').value = String(notifySettings.defaultReminder || 15);
       document.querySelector('input[name="taskType"][value="task"]').checked = true;
       document.querySelector('input[name="taskPriority"][value="med"]').checked = true;
       document.getElementById('taskModal').classList.remove('hidden');
@@ -909,7 +1000,7 @@
       document.getElementById('taskEndDate').value = t.endDate || '';
       document.getElementById('taskTime').value = t.time || '';
       document.getElementById('taskReminderEnabled').checked = !!t.reminderEnabled;
-      document.getElementById('taskReminderSelect').value = String(t.reminderMinutes || 15);
+      document.getElementById('taskReminderSelect').value = String(t.reminderMinutes || notifySettings.defaultReminder || 15);
       const typeEl = document.querySelector(`input[name="taskType"][value="${t.taskType || 'task'}"]`);
       if (typeEl) typeEl.checked = true;
       const prioEl = document.querySelector(`input[name="taskPriority"][value="${t.priority || 'med'}"]`);
@@ -1086,6 +1177,223 @@
       });
     }
 
+    // Bildirim Ayarları & Hatırlatma Kontrolü
+    const NOTIFY_SETTINGS_KEY = 'ajandam_notify_settings_v1';
+    const NOTIFIED_IDS_KEY = 'ajandam_notified_ids_v1';
+    let notifySettings = { vibrate: true, sound: true, defaultReminder: 15 };
+    try {
+      const saved = JSON.parse(localStorage.getItem(NOTIFY_SETTINGS_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        notifySettings = {
+          vibrate: saved.vibrate !== false,
+          sound: saved.sound !== false,
+          defaultReminder: Number(saved.defaultReminder) || 15
+        };
+      }
+    } catch {}
+
+    function updateNotifyPermStatus() {
+      const el = document.getElementById('notifyPermStatus');
+      const btn = document.getElementById('btnRequestNotifyPerm');
+      if (!el || !btn) return;
+      if (!('Notification' in window)) {
+        el.textContent = 'Bu tarayıcı bildirimleri desteklemiyor.';
+        btn.classList.add('hidden');
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        el.textContent = 'İzin verildi (Aktif)';
+        btn.classList.add('hidden');
+      } else if (Notification.permission === 'denied') {
+        el.textContent = 'Engellendi (Tarayıcı ayarlarından aç)';
+        btn.classList.add('hidden');
+      } else {
+        el.textContent = 'Henüz izin verilmedi';
+        btn.classList.remove('hidden');
+      }
+    }
+
+    function playAlertBeep() {
+      if (!notifySettings.sound) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } catch {}
+    }
+
+    let alertSoundInterval = null;
+
+    function stopAlertSoundLoop() {
+      if (alertSoundInterval) {
+        clearInterval(alertSoundInterval);
+        alertSoundInterval = null;
+      }
+    }
+
+    function applyAlertTheme(priority) {
+      const card = document.getElementById('alertModalCard');
+      const header = document.getElementById('alertModalHeader');
+      const snoozeBtn = document.getElementById('btnAlertSnooze');
+      const okBtn = document.getElementById('btnAlertOk');
+
+      const themes = {
+        high: {
+          card: 'bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-rose-200/80',
+          header: 'px-4 py-1.5 bg-gradient-to-r from-rose-600 to-red-600 text-white flex items-center justify-center gap-2 relative',
+          snooze: 'py-1.5 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs sm:text-sm font-semibold transition',
+          ok: 'py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition'
+        },
+        med: {
+          card: 'bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-indigo-200/80',
+          header: 'px-4 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 text-white flex items-center justify-center gap-2 relative',
+          snooze: 'py-1.5 rounded-xl border border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-semibold transition',
+          ok: 'py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition'
+        },
+        low: {
+          card: 'bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden border border-emerald-200/80',
+          header: 'px-4 py-1.5 bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-center gap-2 relative',
+          snooze: 'py-1.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-semibold transition',
+          ok: 'py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-xs transition'
+        }
+      };
+
+      const t = themes[priority] || themes.med;
+      if (card) card.className = t.card;
+      if (header) header.className = t.header;
+      if (snoozeBtn) snoozeBtn.className = t.snooze;
+      if (okBtn) okBtn.className = t.ok;
+    }
+
+    function triggerAlert(title, body, taskId = null, subText = '', priority = 'med') {
+      stopAlertSoundLoop();
+      if (notifySettings.vibrate) {
+        try { navigator.vibrate?.(priority === 'high' ? [200, 100, 200, 100, 200] : [150, 80, 150]); } catch {}
+      }
+
+      if (priority === 'high') {
+        playAlertBeep();
+        alertSoundInterval = setInterval(() => {
+          playAlertBeep();
+        }, 1800);
+      } else if (priority === 'med') {
+        playAlertBeep();
+      }
+      // low öncelikte sesli uyarı verilmez
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body: subText ? `${body} — ${subText}` : body, icon: 'https://iuunal.github.io/ajandam/icon.png' });
+        } catch {}
+      }
+      openAlertModal(title, body, taskId, subText, priority);
+      showToast(`${title}: ${body}`);
+    }
+
+    let currentAlertTask = null;
+    function openAlertModal(title, body, taskId = null, subText = '', priority = 'med') {
+      currentAlertTask = { title, body, taskId, subText, priority };
+      applyAlertTheme(priority);
+      const titleSpan = document.getElementById('alertModalTitle').querySelector('span');
+      if (titleSpan) titleSpan.textContent = title || 'Hatırlatma';
+      document.getElementById('alertModalBody').textContent = body || '';
+      const subEl = document.getElementById('alertModalSub');
+      if (subEl) subEl.textContent = subText || '';
+      document.getElementById('alertModal').classList.remove('hidden');
+    }
+
+    function closeAlertModal() {
+      stopAlertSoundLoop();
+      document.getElementById('alertModal').classList.add('hidden');
+      currentAlertTask = null;
+    }
+
+    function snoozeAlert(minutes) {
+      const info = currentAlertTask;
+      closeAlertModal();
+      if (!info) return;
+      showToast(`Hatırlatma ${minutes} dk ertelendi.`);
+      setTimeout(() => {
+        triggerAlert(info.title, info.body, info.taskId, info.subText || `Ertelendi (${minutes} dk)`, info.priority || 'med');
+      }, minutes * 60000);
+    }
+
+    function checkDueReminders() {
+      const nowMs = Date.now();
+      let notified = [];
+      try {
+        notified = JSON.parse(localStorage.getItem(NOTIFIED_IDS_KEY) || '[]');
+        if (!Array.isArray(notified)) notified = [];
+      } catch { notified = []; }
+      const notifiedSet = new Set(notified);
+      let changed = false;
+
+      tasks.forEach(t => {
+        if (t.completed || !t.reminderEnabled || !t.date || !t.time) return;
+        const key = `${t.id}_${t.date}_${t.time}_${t.reminderMinutes || 15}`;
+        if (notifiedSet.has(key)) return;
+        const [y, m, d] = t.date.split('-').map(Number);
+        const [hh, mm] = t.time.split(':').map(Number);
+        const taskMs = new Date(y, m - 1, d, hh, mm, 0).getTime();
+        const remMin = Number(t.reminderMinutes || 15);
+        const triggerMs = taskMs - (remMin * 60000);
+        if (nowMs >= triggerMs && nowMs <= taskMs + 60000) {
+          const remainMin = Math.max(0, Math.round((taskMs - nowMs) / 60000)) || remMin;
+          triggerAlert('Hatırlatma', `${t.time} ${(t.title || '').toLocaleUpperCase('tr-TR')}`, t.id, `Görev saatine ${remainMin} dakika kaldı`, t.priority || 'med');
+          notifiedSet.add(key);
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        try { localStorage.setItem(NOTIFIED_IDS_KEY, JSON.stringify([...notifiedSet].slice(-200))); } catch {}
+      }
+    }
+
+    document.getElementById('btnOpenNotifyModal').addEventListener('click', () => {
+      document.getElementById('settingVibrate').checked = !!notifySettings.vibrate;
+      document.getElementById('settingSound').checked = !!notifySettings.sound;
+      document.getElementById('settingDefaultReminder').value = String(notifySettings.defaultReminder || 15);
+      updateNotifyPermStatus();
+      document.getElementById('notifyModal').classList.remove('hidden');
+    });
+    document.getElementById('btnCloseNotifyModal').addEventListener('click', () => document.getElementById('notifyModal').classList.add('hidden'));
+    document.getElementById('btnCancelNotifyModal').addEventListener('click', () => document.getElementById('notifyModal').classList.add('hidden'));
+    document.getElementById('btnRequestNotifyPerm').addEventListener('click', async () => {
+      if (!('Notification' in window)) return;
+      try { await Notification.requestPermission(); } catch {}
+      updateNotifyPermStatus();
+    });
+    document.getElementById('btnSaveNotifySettings').addEventListener('click', () => {
+      notifySettings = {
+        vibrate: document.getElementById('settingVibrate').checked,
+        sound: document.getElementById('settingSound').checked,
+        defaultReminder: Number(document.getElementById('settingDefaultReminder').value || 15)
+      };
+      try { localStorage.setItem(NOTIFY_SETTINGS_KEY, JSON.stringify(notifySettings)); } catch {}
+      document.getElementById('notifyModal').classList.add('hidden');
+      showToast('Bildirim ayarları kaydedildi.');
+    });
+    document.getElementById('btnTestNotify').addEventListener('click', () => {
+      notifySettings.vibrate = document.getElementById('settingVibrate').checked;
+      notifySettings.sound = document.getElementById('settingSound').checked;
+      const defMin = Number(document.getElementById('settingDefaultReminder').value || notifySettings.defaultReminder || 15);
+      triggerAlert('Hatırlatma', '20:20 SINAV', null, `Görev saatine ${defMin} dakika kaldı`, 'high');
+    });
+
+    document.getElementById('btnCloseAlertModal').addEventListener('click', closeAlertModal);
+    document.getElementById('btnAlertOk').addEventListener('click', closeAlertModal);
+
     // Firebase köprüsü için dış arayüz
     window.__ajandamApplyRemoteTasks = function (remoteTasks) {
       tasks = Array.isArray(remoteTasks) ? remoteTasks : [];
@@ -1099,6 +1407,8 @@
     };
 
     switchTab(activeTab);
+    setInterval(checkDueReminders, 30000);
+    setTimeout(checkDueReminders, 2000);
   </script>
 
   <!-- Firebase Ortak Senkronizasyon (ajandam-665bb) -->
