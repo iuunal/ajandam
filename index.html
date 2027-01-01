@@ -288,8 +288,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
             </button>
-
-            <!-- Modal İçi Açılır İnteraktif Mini Takvim -->
+            <!-- Başlangıç Tarihi İçin Açılır İnteraktif Mini Takvim -->
             <div id="miniCalendarPopover" class="hidden absolute left-0 right-0 sm:right-auto sm:w-72 mt-1.5 z-50 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 space-y-2.5">
               <div class="flex items-center justify-between">
                 <span id="miniCalMonthTitle" class="text-xs font-bold text-slate-900 capitalize">Ocak 2027</span>
@@ -311,13 +310,45 @@
               </div>
             </div>
           </div>
+
           <div>
             <label class="block text-xs font-semibold text-slate-700 mb-1">Saat (Opsiyonel)</label>
-            <input id="taskTime" type="time" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400" />
+            <input id="taskTime" type="time" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-slate-400 transition" />
           </div>
-          <div class="sm:col-span-2">
+
+          <div class="sm:col-span-2 relative">
             <label class="block text-xs font-semibold text-slate-700 mb-1">Bitiş Tarihi (Opsiyonel - Çok günlü görev)</label>
-            <input id="taskEndDate" type="date" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-400" />
+            <input id="taskEndDate" type="hidden" />
+            <div class="flex items-center gap-2">
+              <button type="button" id="btnToggleMiniEndCalendar" class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl bg-white hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-400 flex items-center justify-between text-left transition">
+                <span id="taskEndDateDisplay" class="font-medium text-slate-400">Bitiş tarihi seçin (opsiyonel)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </button>
+              <button type="button" id="btnClearEndDate" title="Bitiş tarihini temizle" class="hidden px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-rose-50 hover:border-rose-200 text-slate-500 hover:text-rose-600 text-xs font-semibold flex-shrink-0 transition">Temizle</button>
+            </div>
+            <!-- Bitiş Tarihi İçin Açılır İnteraktif Mini Takvim -->
+            <div id="miniEndCalendarPopover" class="hidden absolute left-0 right-0 sm:right-auto sm:w-72 mt-1.5 z-50 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span id="miniEndCalMonthTitle" class="text-xs font-bold text-slate-900 capitalize">Ocak 2027</span>
+                <div class="flex items-center gap-1">
+                  <button type="button" id="btnMiniEndPrevMonth" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                  </button>
+                  <button type="button" id="btnMiniEndToday" class="px-2 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[10px] font-semibold text-slate-700 transition">Bugün</button>
+                  <button type="button" id="btnMiniEndNextMonth" class="p-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400">
+                <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
+              </div>
+              <div id="miniEndCalGrid" class="grid grid-cols-7 gap-1">
+                <!-- JS ile doldurulacak -->
+              </div>
+            </div>
             <p class="text-[10px] text-slate-500 mt-1">Seçilirse görev takvimde başlangıç ve bitiş arasındaki tüm günlerde renkli görünür.</p>
           </div>
         </div>
@@ -507,7 +538,7 @@
     let calendarDate = new Date();
     let selectedCalendarDate = todayStr;
     let miniCalDate = new Date();
-
+    let miniEndCalDate = new Date();
     // Akıllı Bildirim Durumu (localStorage ile mükerrer önleme ve ayarlar)
     const LOCAL_TASKS_KEY = 'ajanda_local_tasks_v1';
     const NOTIFY_SOUND_KEY = 'ajanda_notify_sound';
@@ -1090,16 +1121,59 @@
 
       const filtered = getFilteredTasks();
 
+      // Türkiye Resmi Tatilleri (Sabit + 2026-2027 Dini Bayramlar)
+      const FIXED_HOLIDAYS = {
+        '01-01': 'Yılbaşı',
+        '04-23': '23 Nisan Ulusal Egemenlik',
+        '05-01': 'Emek ve Dayanışma Günü',
+        '05-19': '19 Mayıs Gençlik ve Spor',
+        '07-15': '15 Temmuz Demokrasi Günü',
+        '08-30': '30 Ağustos Zafer Bayramı',
+        '10-29': '29 Ekim Cumhuriyet Bayramı'
+      };
+      const VARIABLE_HOLIDAYS = {
+        '2026-03-19': 'Ramazan Bayramı Arifesi',
+        '2026-03-20': 'Ramazan Bayramı 1. Gün',
+        '2026-03-21': 'Ramazan Bayramı 2. Gün',
+        '2026-03-22': 'Ramazan Bayramı 3. Gün',
+        '2026-05-26': 'Kurban Bayramı Arifesi',
+        '2026-05-27': 'Kurban Bayramı 1. Gün',
+        '2026-05-28': 'Kurban Bayramı 2. Gün',
+        '2026-05-29': 'Kurban Bayramı 3. Gün',
+        '2026-05-30': 'Kurban Bayramı 4. Gün',
+        '2027-03-08': 'Ramazan Bayramı Arifesi',
+        '2027-03-09': 'Ramazan Bayramı 1. Gün',
+        '2027-03-10': 'Ramazan Bayramı 2. Gün',
+        '2027-03-11': 'Ramazan Bayramı 3. Gün',
+        '2027-05-15': 'Kurban Bayramı Arifesi',
+        '2027-05-16': 'Kurban Bayramı 1. Gün',
+        '2027-05-17': 'Kurban Bayramı 2. Gün',
+        '2027-05-18': 'Kurban Bayramı 3. Gün',
+        '2027-05-19': 'Kurban Bayramı 4. Gün'
+      };
+
       for (let day = 1; day <= daysInMonth; day++) {
-        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const monthDay = `${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dateStr = `${year}-${monthDay}`;
         const dayTasks = filtered.filter(t => isTaskOnDate(t, dateStr));
         const isToday = dateStr === todayStr;
         const isSelected = dateStr === selectedCalendarDate;
+        const dayOfWeek = new Date(year, month, day).getDay(); // 0=Paz, 6=Cmt
+        const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
+        const holidayName = VARIABLE_HOLIDAYS[dateStr] || FIXED_HOLIDAYS[monthDay] || '';
+
+        const cellBg = holidayName
+          ? 'bg-pink-100 hover:bg-pink-200/70 border-pink-300'
+          : isWeekend
+            ? 'bg-pink-50 hover:bg-pink-100/70 border-pink-200'
+            : dayTasks.length > 0
+              ? 'bg-sky-50 hover:bg-sky-100/70 border-sky-200'
+              : 'bg-white hover:bg-slate-50 border-slate-200';
 
         const cell = document.createElement('div');
-        cell.className = `group min-h-[3.5rem] sm:min-h-[4.25rem] p-1 rounded-xl border text-left flex flex-col justify-between gap-0.5 cursor-pointer transition ${
-          isSelected ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900' :
-          isToday ? 'border-slate-400 bg-white hover:bg-slate-50' : 'border-slate-200 bg-white hover:bg-slate-50'
+        cell.className = `group min-h-[3.5rem] sm:min-h-[4.25rem] p-1 rounded-xl border text-left flex flex-col justify-between gap-0.5 cursor-pointer transition ${cellBg} ${
+          isSelected ? 'border-slate-900 ring-1 ring-slate-900' :
+          isToday ? 'border-slate-500 ring-1 ring-slate-400' : ''
         }`;
 
         // Üst satır: Gün numarası ve hızlı '+' butonu
@@ -1107,13 +1181,13 @@
         headerRow.className = 'flex items-center justify-between';
 
         const num = document.createElement('span');
-        num.className = `text-xs font-semibold ${isToday ? 'bg-slate-900 text-white px-1.5 py-0.5 rounded-md inline-block' : 'text-slate-700'}`;
+        num.className = `text-xs font-semibold ${isToday ? 'bg-slate-900 text-white px-1.5 py-0.5 rounded-md inline-block' : (holidayName || isWeekend ? 'text-pink-700' : 'text-slate-700')}`;
         num.textContent = day;
 
         const quickAddBtn = document.createElement('button');
         quickAddBtn.type = 'button';
         quickAddBtn.title = 'Bu güne görev ekle';
-        quickAddBtn.className = 'w-5 h-5 rounded-md bg-slate-100 hover:bg-slate-900 text-slate-500 hover:text-white flex items-center justify-center text-xs font-bold sm:opacity-0 sm:group-hover:opacity-100 transition';
+        quickAddBtn.className = 'w-5 h-5 rounded-md bg-white/70 hover:bg-slate-900 text-slate-500 hover:text-white flex items-center justify-center text-xs font-bold sm:opacity-0 sm:group-hover:opacity-100 transition';
         quickAddBtn.textContent = '+';
         quickAddBtn.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -1124,6 +1198,15 @@
         headerRow.appendChild(num);
         headerRow.appendChild(quickAddBtn);
         cell.appendChild(headerRow);
+
+        // Resmi tatil etiketi
+        if (holidayName) {
+          const holBadge = document.createElement('div');
+          holBadge.className = 'text-[9px] leading-tight font-semibold text-pink-800 bg-pink-200/70 rounded px-1 py-0.5 truncate';
+          holBadge.title = holidayName;
+          holBadge.textContent = holidayName;
+          cell.appendChild(holBadge);
+        }
 
         // Görev etiketleri (chip) ve mobilde noktalar
         if (dayTasks.length > 0) {
@@ -1211,6 +1294,9 @@
     const miniCalendarPopover = document.getElementById('miniCalendarPopover');
     const taskDateInput = document.getElementById('taskDate');
     const taskDateDisplay = document.getElementById('taskDateDisplay');
+    const miniEndCalendarPopover = document.getElementById('miniEndCalendarPopover');
+    const taskEndDateDisplay = document.getElementById('taskEndDateDisplay');
+    const btnClearEndDate = document.getElementById('btnClearEndDate');
 
     function setTaskDate(dateStr) {
       taskDateInput.value = dateStr;
@@ -1257,6 +1343,63 @@
         btn.addEventListener('click', () => {
           setTaskDate(dateStr);
           miniCalendarPopover.classList.add('hidden');
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    function setTaskEndDate(dateStr) {
+      taskEndDateInput.value = dateStr || '';
+      if (dateStr) {
+        taskEndDateDisplay.textContent = formatDateTr(dateStr) + ` (${dateStr})`;
+        taskEndDateDisplay.className = 'font-medium text-slate-800';
+        btnClearEndDate.classList.remove('hidden');
+        const [y, m, d] = dateStr.split('-').map(Number);
+        miniEndCalDate = new Date(y, m - 1, d);
+      } else {
+        taskEndDateDisplay.textContent = 'Bitiş tarihi seçin (opsiyonel)';
+        taskEndDateDisplay.className = 'font-medium text-slate-400';
+        btnClearEndDate.classList.add('hidden');
+      }
+      syncTimeFieldVisibility();
+      renderMiniEndCalendar();
+    }
+
+    function renderMiniEndCalendar() {
+      const year = miniEndCalDate.getFullYear();
+      const month = miniEndCalDate.getMonth();
+      const monthNames = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+      document.getElementById('miniEndCalMonthTitle').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const startWeekday = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      const grid = document.getElementById('miniEndCalGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startWeekday; i++) {
+        grid.appendChild(document.createElement('div'));
+      }
+
+      const selectedVal = taskEndDateInput.value;
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const isSelected = dateStr === selectedVal;
+        const isToday = dateStr === todayStr;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `h-8 rounded-lg text-xs font-medium transition ${
+          isSelected ? 'bg-slate-900 text-white font-bold shadow-xs' :
+          isToday ? 'bg-slate-100 text-slate-900 font-semibold border border-slate-300' :
+          'text-slate-700 hover:bg-slate-100'
+        }`;
+        btn.textContent = day;
+        btn.addEventListener('click', () => {
+          setTaskEndDate(dateStr);
+          miniEndCalendarPopover.classList.add('hidden');
         });
         grid.appendChild(btn);
       }
@@ -1314,11 +1457,12 @@
     function openModal(task = null, defaultDate = todayStr) {
       taskForm.reset();
       miniCalendarPopover.classList.add('hidden');
+      miniEndCalendarPopover.classList.add('hidden');
       if (task) {
         document.getElementById('modalTitle').textContent = 'Görevi Düzenle';
         document.getElementById('editTaskId').value = task.id;
         setTaskDate(task.date || todayStr);
-        document.getElementById('taskEndDate').value = task.endDate || '';
+        setTaskEndDate(task.endDate || '');
         document.getElementById('taskTitle').value = task.title || '';
         document.getElementById('taskTime').value = task.endDate ? '' : (task.time || '');
         syncTimeFieldVisibility();
@@ -1342,7 +1486,7 @@
         document.getElementById('modalTitle').textContent = 'Yeni Görev Ekle';
         document.getElementById('editTaskId').value = '';
         setTaskDate(defaultDate);
-        document.getElementById('taskEndDate').value = '';
+        setTaskEndDate('');
         syncTimeFieldVisibility();
         taskReminderEnabled.checked = false;
         taskReminderSelect.value = '15';
@@ -1357,6 +1501,7 @@
     function closeModal() {
       taskModal.classList.add('hidden');
       miniCalendarPopover.classList.add('hidden');
+      miniEndCalendarPopover.classList.add('hidden');
     }
 
     // Modal açma/kapama ve form kaydetme olayları
@@ -1377,10 +1522,38 @@
     // Mini takvim açma/kapama ve ay geçiş olayları
     document.getElementById('btnToggleMiniCalendar').addEventListener('click', (e) => {
       e.stopPropagation();
+      miniEndCalendarPopover.classList.add('hidden');
       miniCalendarPopover.classList.toggle('hidden');
       if (!miniCalendarPopover.classList.contains('hidden')) {
         renderMiniCalendar();
       }
+    });
+    document.getElementById('btnToggleMiniEndCalendar').addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniCalendarPopover.classList.add('hidden');
+      miniEndCalendarPopover.classList.toggle('hidden');
+      if (!miniEndCalendarPopover.classList.contains('hidden')) {
+        renderMiniEndCalendar();
+      }
+    });
+    btnClearEndDate.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTaskEndDate('');
+    });
+    document.getElementById('btnMiniEndPrevMonth').addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniEndCalDate.setMonth(miniEndCalDate.getMonth() - 1);
+      renderMiniEndCalendar();
+    });
+    document.getElementById('btnMiniEndNextMonth').addEventListener('click', (e) => {
+      e.stopPropagation();
+      miniEndCalDate.setMonth(miniEndCalDate.getMonth() + 1);
+      renderMiniEndCalendar();
+    });
+    document.getElementById('btnMiniEndToday').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setTaskEndDate(todayStr);
+      miniEndCalendarPopover.classList.add('hidden');
     });
     document.getElementById('btnMiniPrevMonth').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1400,6 +1573,9 @@
     document.addEventListener('click', (e) => {
       if (!miniCalendarPopover.contains(e.target) && !e.target.closest('#btnToggleMiniCalendar')) {
         miniCalendarPopover.classList.add('hidden');
+      }
+      if (!miniEndCalendarPopover.contains(e.target) && !e.target.closest('#btnToggleMiniEndCalendar')) {
+        miniEndCalendarPopover.classList.add('hidden');
       }
     });
 
