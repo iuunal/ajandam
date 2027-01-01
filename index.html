@@ -1060,6 +1060,46 @@
       render();
     });
 
+    // Aylık takvimde yatay kaydırma (swipe) ile ay geçişi (çoklu gün seçimiyle çakışmaz)
+    const calendarSection = document.getElementById('calendarView');
+    if (calendarSection) {
+      let swipeStartX = 0;
+      let swipeStartY = 0;
+      let swipeTracking = false;
+
+      calendarSection.addEventListener('pointerdown', (e) => {
+        if (isRangeSelecting || e.target.closest('button, input, select, #selectedDayTasks')) {
+          swipeTracking = false;
+          return;
+        }
+        swipeStartX = e.clientX;
+        swipeStartY = e.clientY;
+        swipeTracking = true;
+      }, { passive: true });
+
+      calendarSection.addEventListener('pointerup', (e) => {
+        if (!swipeTracking || isRangeSelecting) {
+          swipeTracking = false;
+          return;
+        }
+        swipeTracking = false;
+        const dx = e.clientX - swipeStartX;
+        const dy = e.clientY - swipeStartY;
+        if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          if (dx < 0) {
+            calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
+          } else {
+            calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
+          }
+          renderCalendarView();
+        }
+      }, { passive: true });
+
+      calendarSection.addEventListener('pointercancel', () => {
+        swipeTracking = false;
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       switchTab(activeTab);
     });
