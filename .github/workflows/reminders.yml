@@ -5,7 +5,7 @@ schedule:
 # Her 5 dakikada bir otomatik çalışır
 - cron: '*/5 * * * *'
 
-# İstediğinde GitHub'dan elle test etmek için
+İstediğinde GitHub'dan elle test etmek için
 
 workflow_dispatch:
 
@@ -15,7 +15,8 @@ runs-on: ubuntu-latest
 steps:
 - name: Repo dosyalarını indir
 uses: actions/checkout@v4
-- name: Node.js kur
+
+  - name: Node.js kur
     uses: actions/setup-node@v4
     with:
       node-version: '20'
