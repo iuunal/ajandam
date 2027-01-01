@@ -1292,8 +1292,10 @@
         }
       } catch (err) {
         console.warn('FCM token kaydı atlandı:', err);
-        const detail = err?.code || err?.message || 'SW/VAPID kontrol et';
-        if (tokenEl) tokenEl.textContent = `Cihaz token: hata (${String(detail).slice(0, 70)})`;
+        const detail = err?.code
+          ? `${err.code}: ${err.message || ''}`
+          : (err?.message || 'SW/VAPID kontrol et');
+        if (tokenEl) tokenEl.textContent = `Cihaz token: hata (${String(detail).slice(0, 140)})`;
       }
     };
 
