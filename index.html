@@ -8,6 +8,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ajandam" />
+  <link rel="icon" type="image/png" href="icon.png" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <link id="pwaManifestLink" rel="manifest" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1869,8 +1871,7 @@
 
     // PWA Manifest & Yükleme (Tek Tuşla Uygulama) Desteği
     (function setupPWA() {
-      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#0f172a"/><path d="M56 36v20M136 36v20M44 76h104M52 56h88a16 16 0 0116 16v72a16 16 0 01-16 16H52a16 16 0 01-16-16V72a16 16 0 0116-16z" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="112" r="10" fill="#dc2626"/><circle cx="116" cy="112" r="10" fill="#2563eb"/></svg>`;
-      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const iconUrl = new URL('icon.png', window.location.href).href;
       const manifest = {
         name: 'Ajandam',
         short_name: 'Ajandam',
@@ -1879,8 +1880,8 @@
         background_color: '#f8fafc',
         theme_color: '#0f172a',
         icons: [
-          { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-          { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          { src: iconUrl, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+          { src: iconUrl, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
         ]
       };
       const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
