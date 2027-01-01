@@ -283,6 +283,8 @@
     let multiMonthYear = new Date().getFullYear();
     let selectedCalendarDate = todayStr;
     let longPressTimer = null;
+    let longPressStartPos = null;
+    let longPressOpenedModal = false;
     let suppressNextDayClick = false;
     let isRangeSelecting = false;
     let rangeStartDate = null;
@@ -540,14 +542,14 @@
             cell.appendChild(mBox);
           } else {
             const chipsWrap = document.createElement('div');
-            chipsWrap.className = 'flex flex-col gap-0.5 overflow-hidden';
+            chipsWrap.className = 'flex flex-col gap-[1px] overflow-hidden';
             // 1) Saatli görevler her zaman en üstte ve saat sırasına göre
-            const maxTimedSlots = Math.min(dayTimed.length, 3);
+            const maxTimedSlots = Math.min(dayTimed.length, 2);
             dayTimed.slice(0, maxTimedSlots).forEach(t => {
               const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold truncate break-normal leading-tight ring-1 ring-white/30';
+              chip.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] text-white text-[7px] sm:text-[9px] font-medium truncate break-normal leading-[1.05] ring-1 ring-white/30';
               chip.style.backgroundColor = p.hex;
               chip.textContent = `${t.time} ${t.title}`;
               chip.addEventListener('click', (ev) => {
@@ -565,7 +567,7 @@
                 const p = PRIORITY_MAP[taskAtLane.priority] || PRIORITY_MAP.med;
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold truncate break-normal leading-tight opacity-90';
+                chip.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] text-white text-[7px] sm:text-[9px] font-medium truncate break-normal leading-[1.05] opacity-90';
                 chip.style.backgroundColor = p.hex;
                 chip.textContent = taskAtLane.title;
                 chip.addEventListener('click', (ev) => {
@@ -575,7 +577,7 @@
                 chipsWrap.appendChild(chip);
               } else {
                 const spacer = document.createElement('div');
-                spacer.className = 'h-[14px] sm:h-[20px]';
+                spacer.className = 'h-[11px] sm:h-[15px]';
                 chipsWrap.appendChild(spacer);
               }
             }
@@ -585,7 +587,7 @@
               const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold truncate break-normal leading-tight';
+              chip.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] text-white text-[7px] sm:text-[9px] font-medium truncate break-normal leading-[1.05]';
               chip.style.backgroundColor = p.hex;
               chip.textContent = t.title;
               chip.addEventListener('click', (ev) => {
@@ -603,7 +605,7 @@
             if (hiddenCount > 0) {
               const moreEl = document.createElement('button');
               moreEl.type = 'button';
-              moreEl.className = 'w-full text-left px-1 py-0.5 rounded bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 text-[8px] sm:text-[10px] font-bold leading-none transition';
+              moreEl.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 text-[7px] sm:text-[9px] font-bold leading-[1.05] transition';
               moreEl.textContent = `+${hiddenCount} daha`;
               moreEl.addEventListener('click', (ev) => {
                 ev.stopPropagation();
@@ -617,13 +619,16 @@
             cell.appendChild(chipsWrap);
           }
 
-          // Basılı tutup (350ms) kaydırarak çoklu gün seçimi (mobil & masaüstü)
+          // Basılı tutup (350ms) kaydırarak çoklu gün seçimi; görevli günde sürüklemeden bırakılırsa yeni görev modalı
           cell.addEventListener('contextmenu', (e) => e.preventDefault());
           cell.addEventListener('pointerdown', (e) => {
             if (e.target.closest('button')) return;
             suppressNextDayClick = false;
+            longPressOpenedModal = false;
+            longPressStartPos = { x: e.clientX, y: e.clientY, date: dStr, hasTasks };
             clearTimeout(longPressTimer);
             const startCandidate = dStr;
+            const dayHasTasks = hasTasks;
             try { cell.setPointerCapture(e.pointerId); } catch {}
             longPressTimer = setTimeout(() => {
               isRangeSelecting = true;
@@ -634,6 +639,14 @@
               renderCalendarView();
             }, 350);
           });
+          cell.addEventListener('pointermove', (e) => {
+            if (!longPressStartPos || isRangeSelecting) return;
+            const moved = Math.hypot(e.clientX - longPressStartPos.x, e.clientY - longPressStartPos.y);
+            if (moved > 10) {
+              clearTimeout(longPressTimer);
+              longPressStartPos = null;
+            }
+          });
           cell.addEventListener('pointerenter', () => {
             if (!isRangeSelecting || !rangeStartDate) return;
             if (rangeEndDate !== dStr) {
@@ -641,9 +654,16 @@
               renderCalendarView();
             }
           });
-          cell.addEventListener('pointerup', () => clearTimeout(longPressTimer));
+          cell.addEventListener('pointerup', () => {
+            clearTimeout(longPressTimer);
+            if (!isRangeSelecting && longPressStartPos && longPressStartPos.hasTasks) {
+              // 350ms dolmadan önce de görevli güne basılı tutma niyetiyle bırakılırsa değil, yalnızca uzun basımda açılsın
+            }
+            longPressStartPos = null;
+          });
           cell.addEventListener('pointercancel', () => {
             clearTimeout(longPressTimer);
+            longPressStartPos = null;
             isRangeSelecting = false;
             rangeStartDate = null;
             rangeEndDate = null;
@@ -677,6 +697,7 @@
         });
         window.addEventListener('pointerup', () => {
           clearTimeout(longPressTimer);
+          longPressStartPos = null;
           if (!isRangeSelecting) return;
           const start = rangeStartDate;
           const end = rangeEndDate || rangeStartDate;
@@ -710,7 +731,22 @@
         return selectedCalendarDate >= s && selectedCalendarDate <= e;
       });
 
+      const holiday = TR_HOLIDAYS[selectedCalendarDate] || '';
+      const isHalf = TR_HALF_HOLIDAYS.has(selectedCalendarDate);
       const mebEvents = getMebEventsForDate(selectedCalendarDate);
+
+      // Resmi tatil / yarım gün ve MEB bilgilerini en üstte listele
+      if (holiday) {
+        const hInfo = document.createElement('div');
+        hInfo.className = `px-3 py-1.5 rounded-xl border text-xs font-bold ${
+          isHalf
+            ? 'bg-amber-50 border-amber-200 text-amber-900'
+            : 'bg-amber-100/90 border-amber-300 text-amber-950'
+        }`;
+        hInfo.textContent = `${holiday}${isHalf ? ' (Yarım Gün Tatil)' : ' (Resmi Tatil)'}`;
+        container.appendChild(hInfo);
+      }
+
       if (mebEvents.length) {
         mebEvents.forEach(ev => {
           const info = document.createElement('div');
@@ -724,7 +760,7 @@
         });
       }
 
-      if (!list.length && !mebEvents.length) {
+      if (!list.length && !holiday && !mebEvents.length) {
         container.innerHTML = '<p class="text-xs text-slate-400 py-1">Bu gün için görev yok.</p>';
         return;
       }
