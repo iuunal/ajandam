@@ -241,6 +241,23 @@
       '2027-03-09', '2027-05-16', '2027-10-28',
       '2028-02-25', '2028-05-04', '2028-10-28'
     ]);
+
+    // MEB 2026-2027 Eğitim Öğretim Yılı Çalışma ve Tatil Takvimi
+    const MEB_CALENDAR_EVENTS = [
+      { start: '2026-09-01', end: '2026-09-11', label: 'MEB Mesleki Çalışma', type: 'work' },
+      { start: '2026-09-14', end: '2026-09-14', label: 'MEB 1. Dönem Başlangıcı', type: 'milestone' },
+      { start: '2026-11-16', end: '2026-11-20', label: 'MEB 1. Dönem Ara Tatili', type: 'break' },
+      { start: '2027-01-22', end: '2027-01-22', label: 'MEB Karne Günü (1. Dönem Sonu)', type: 'milestone' },
+      { start: '2027-01-25', end: '2027-02-05', label: 'MEB Yarıyıl Tatili', type: 'break' },
+      { start: '2027-02-08', end: '2027-02-08', label: 'MEB 2. Dönem Başlangıcı', type: 'milestone' },
+      { start: '2027-03-08', end: '2027-03-12', label: 'MEB 2. Dönem Ara Tatili', type: 'break' },
+      { start: '2027-06-25', end: '2027-06-25', label: 'MEB Yıl Sonu / Karne', type: 'milestone' },
+      { start: '2027-06-28', end: '2027-06-30', label: 'MEB Sene Sonu Mesleki Çalışma', type: 'work' }
+    ];
+
+    function getMebEventsForDate(dStr) {
+      return MEB_CALENDAR_EVENTS.filter(ev => dStr >= ev.start && dStr <= ev.end);
+    }
   </script>
 
   <script>
@@ -419,6 +436,9 @@
 
           const holiday = TR_HOLIDAYS[dStr] || '';
           const isHalf = TR_HALF_HOLIDAYS.has(dStr);
+          const mebEvents = getMebEventsForDate(dStr);
+          const mebLabel = mebEvents[0]?.label || '';
+          const mebType = mebEvents[0]?.type || '';
           const isWeekend = colIdx === 5 || colIdx === 6;
           const isSelected = dStr === selectedCalendarDate;
           const isToday = dStr === todayStr;
@@ -460,14 +480,14 @@
               inlineBg = `rgba(245, 158, 11, ${alpha.toFixed(2)})`;
             }
           } else if (taskCount > 0) {
-            // Görev önceliğinden bağımsız olarak açık pembeden bordoya kademeli koyulaşma
-            const alphaMap = { 1: 0.14, 2: 0.28, 3: 0.45, 4: 0.68 };
-            inlineBg = `rgba(136, 19, 55, ${alphaMap[densityLevel]})`;
+            // Tatil renkleriyle karışmaması için mavi tonlarında kademeli koyulaşma
+            const alphaMap = { 1: 0.12, 2: 0.24, 3: 0.38, 4: 0.56 };
+            inlineBg = `rgba(30, 64, 175, ${alphaMap[densityLevel]})`;
           } else if (isWeekend) {
             bg = 'bg-rose-50/40';
           }
 
-          cell.className = `min-h-[96px] sm:min-h-[108px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none touch-none transition ${bg} ${
+          cell.className = `min-h-[68px] sm:min-h-[104px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none touch-none transition ${bg} ${
             isInRange ? 'ring-2 ring-violet-500 border-violet-400 bg-violet-50/80' :
             isSelected ? 'ring-2 ring-indigo-600 border-indigo-400' :
             holiday ? (isHalf ? 'border-amber-200' : 'border-amber-400') :
@@ -481,7 +501,7 @@
           const topRow = document.createElement('div');
           topRow.className = 'flex items-center justify-between gap-0.5';
           const num = document.createElement('span');
-          num.className = `text-xs font-bold px-1.5 py-0.5 rounded-md ${
+          num.className = `text-[10px] sm:text-xs font-bold px-1 py-0.5 rounded-md leading-none ${
             isToday ? 'bg-emerald-600 text-white' :
             holiday ? 'text-amber-800' :
             isWeekend ? 'text-rose-600' : 'text-slate-700'
@@ -491,17 +511,33 @@
 
           if (holiday && hasTasks) {
             const hBadge = document.createElement('span');
-            hBadge.className = 'text-[8px] px-1 rounded bg-amber-200/80 text-amber-950 font-semibold truncate max-w-[56px]';
+            hBadge.className = 'text-[8px] px-1 rounded bg-amber-200/80 text-amber-950 font-semibold truncate max-w-[48px] leading-tight';
             hBadge.textContent = holiday;
             topRow.appendChild(hBadge);
+          } else if (mebLabel) {
+            const mBadge = document.createElement('span');
+            mBadge.className = `text-[8px] px-1 rounded font-semibold truncate max-w-[54px] leading-tight ${
+              mebType === 'break' ? 'bg-sky-100 text-sky-900' :
+              mebType === 'work' ? 'bg-violet-100 text-violet-900' : 'bg-indigo-100 text-indigo-900'
+            }`;
+            mBadge.textContent = mebLabel;
+            topRow.appendChild(mBadge);
           }
           cell.appendChild(topRow);
 
           if (holiday && !hasTasks) {
             const hBox = document.createElement('div');
-            hBox.className = 'my-auto text-center text-[9px] sm:text-[10px] font-semibold text-amber-900 leading-snug break-words px-0.5';
+            hBox.className = 'my-auto text-center text-[8px] sm:text-[10px] font-semibold text-amber-900 leading-tight break-normal px-0.5';
             hBox.textContent = holiday;
             cell.appendChild(hBox);
+          } else if (!hasTasks && mebLabel) {
+            const mBox = document.createElement('div');
+            mBox.className = `my-auto text-center text-[8px] sm:text-[9px] font-semibold leading-tight break-normal px-0.5 rounded py-0.5 ${
+              mebType === 'break' ? 'bg-sky-50 text-sky-800' :
+              mebType === 'work' ? 'bg-violet-50 text-violet-800' : 'bg-indigo-50 text-indigo-800'
+            }`;
+            mBox.textContent = mebLabel;
+            cell.appendChild(mBox);
           } else {
             const chipsWrap = document.createElement('div');
             chipsWrap.className = 'flex flex-col gap-0.5 overflow-hidden';
@@ -511,7 +547,7 @@
               const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[9px] sm:text-[10px] font-semibold truncate ring-1 ring-white/30';
+              chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold truncate break-normal leading-tight ring-1 ring-white/30';
               chip.style.backgroundColor = p.hex;
               chip.textContent = `${t.time} ${t.title}`;
               chip.addEventListener('click', (ev) => {
@@ -529,7 +565,7 @@
                 const p = PRIORITY_MAP[taskAtLane.priority] || PRIORITY_MAP.med;
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[9px] sm:text-[10px] font-semibold truncate opacity-90';
+                chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold truncate break-normal leading-tight opacity-90';
                 chip.style.backgroundColor = p.hex;
                 chip.textContent = taskAtLane.title;
                 chip.addEventListener('click', (ev) => {
@@ -539,7 +575,7 @@
                 chipsWrap.appendChild(chip);
               } else {
                 const spacer = document.createElement('div');
-                spacer.className = 'h-[18px] sm:h-[20px]';
+                spacer.className = 'h-[14px] sm:h-[20px]';
                 chipsWrap.appendChild(spacer);
               }
             }
@@ -549,7 +585,7 @@
               const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[9px] sm:text-[10px] font-semibold truncate';
+              chip.className = 'w-full text-left px-1 py-0.5 rounded text-white text-[8px] sm:text-[10px] font-semibold truncate break-normal leading-tight';
               chip.style.backgroundColor = p.hex;
               chip.textContent = t.title;
               chip.addEventListener('click', (ev) => {
@@ -567,7 +603,7 @@
             if (hiddenCount > 0) {
               const moreEl = document.createElement('button');
               moreEl.type = 'button';
-              moreEl.className = 'w-full text-left px-1 py-0.5 rounded bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 text-[9px] sm:text-[10px] font-bold leading-none transition';
+              moreEl.className = 'w-full text-left px-1 py-0.5 rounded bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 text-[8px] sm:text-[10px] font-bold leading-none transition';
               moreEl.textContent = `+${hiddenCount} daha`;
               moreEl.addEventListener('click', (ev) => {
                 ev.stopPropagation();
@@ -674,7 +710,21 @@
         return selectedCalendarDate >= s && selectedCalendarDate <= e;
       });
 
-      if (!list.length) {
+      const mebEvents = getMebEventsForDate(selectedCalendarDate);
+      if (mebEvents.length) {
+        mebEvents.forEach(ev => {
+          const info = document.createElement('div');
+          info.className = `px-3 py-1.5 rounded-xl border text-xs font-semibold ${
+            ev.type === 'break' ? 'bg-sky-50 border-sky-200 text-sky-900' :
+            ev.type === 'work' ? 'bg-violet-50 border-violet-200 text-violet-900' :
+            'bg-indigo-50 border-indigo-200 text-indigo-900'
+          }`;
+          info.textContent = `${ev.label} (${formatDateTr(ev.start)}${ev.end > ev.start ? ` - ${formatDateTr(ev.end)}` : ''})`;
+          container.appendChild(info);
+        });
+      }
+
+      if (!list.length && !mebEvents.length) {
         container.innerHTML = '<p class="text-xs text-slate-400 py-1">Bu gün için görev yok.</p>';
         return;
       }
@@ -727,6 +777,10 @@
           const dStr = dateToStr(multiMonthYear, m, d);
           const holiday = TR_HOLIDAYS[dStr];
           const isHalf = TR_HALF_HOLIDAYS.has(dStr);
+          const mebEvents = getMebEventsForDate(dStr);
+          const mebLabel = mebEvents[0]?.label || '';
+          const colIdx = (offset + d - 1) % 7;
+          const isWeekend = colIdx === 5 || colIdx === 6;
           const dayTasks = filtered.filter(t => {
             const s = t.date;
             const e = t.endDate && t.endDate >= t.date ? t.endDate : t.date;
@@ -735,11 +789,13 @@
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.title = [holiday, ...dayTasks.map(t => t.title)].filter(Boolean).join(' • ') || dStr;
+          btn.title = [holiday, mebLabel, ...dayTasks.map(t => t.title)].filter(Boolean).join(' • ') || dStr;
           const isToday = dStr === todayStr;
           btn.className = `h-7 rounded text-[10px] font-semibold flex flex-col items-center justify-center leading-none transition ${
             isToday ? 'bg-emerald-600 text-white ring-1 ring-emerald-700' :
             holiday ? (isHalf ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'bg-amber-300/80 text-amber-950 ring-1 ring-amber-400') :
+            mebLabel ? (mebEvents[0].type === 'break' ? 'bg-sky-100 text-sky-900 ring-1 ring-sky-200' : 'bg-violet-100 text-violet-900 ring-1 ring-violet-200') :
+            isWeekend ? 'bg-pink-100/90 text-rose-700 ring-1 ring-pink-200' :
             'bg-white text-slate-700 hover:bg-indigo-50'
           }`;
 
