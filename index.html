@@ -107,6 +107,11 @@
     </section>
   </main>
 
+  <!-- Alt Bilgi -->
+  <footer class="py-3 text-center text-xs font-medium text-slate-500">
+    Bu uygulama İlhan Uğur ÜNAL'a aittir.
+  </footer>
+
   <!-- Görev Modalı -->
   <div id="taskModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
@@ -835,7 +840,11 @@
     function renderListView() {
       const view = document.getElementById('listView');
       view.innerHTML = '';
-      const list = getFilteredTasks();
+      const list = [...getFilteredTasks()].sort((a, b) => {
+        const dateCmp = (a.date || '').localeCompare(b.date || '');
+        if (dateCmp !== 0) return dateCmp;
+        return (a.time || '99:99').localeCompare(b.time || '99:99');
+      });
       if (!list.length) {
         view.innerHTML = '<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 text-center text-sm text-slate-400">Görev bulunamadı.</div>';
         return;
