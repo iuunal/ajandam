@@ -1871,7 +1871,12 @@
 
     // PWA Manifest & Yükleme (Tek Tuşla Uygulama) Desteği
     (function setupPWA() {
-      const iconUrl = new URL('icon.png', window.location.href).href;
+      let iconUrl = 'icon.png';
+      try {
+        iconUrl = new URL('icon.png', window.location.href).href;
+      } catch (e) {
+        iconUrl = 'icon.png';
+      }
       const manifest = {
         name: 'Ajandam',
         short_name: 'Ajandam',
