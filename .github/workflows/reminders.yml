@@ -1,11 +1,11 @@
-name: Ajandam Bildirim Gönderici
+name: Ajandam Reminder Sender
 
 on:
 schedule:
-# Her 5 dakikada bir otomatik çalışır
+# Automatically runs every 5 minutes
 - cron: '*/5 * * * *'
 
-İstediğinde GitHub'dan elle test etmek için
+Allows manual test runs from GitHub Actions
 
 workflow_dispatch:
 
@@ -13,18 +13,18 @@ jobs:
 send-reminders:
 runs-on: ubuntu-latest
 steps:
-- name: Repo dosyalarını indir
+- name: Checkout repository
 uses: actions/checkout@v4
 
-  - name: Node.js kur
+  - name: Setup Node.js
     uses: actions/setup-node@v4
     with:
       node-version: '20'
 
-  - name: firebase-admin yükle
+  - name: Install firebase-admin
     run: npm install --no-save firebase-admin
 
-  - name: Bildirimleri kontrol et ve gönder
+  - name: Check and send reminders
     env:
       FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
     run: node send-reminders.js
