@@ -252,7 +252,14 @@
     };
 
     const todayStr = new Date().toISOString().split('T')[0];
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let tasks = [];
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      tasks = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      tasks = [];
+    }
     let activeTab = 'calendar';
     let searchQuery = '';
     let calendarDate = new Date();
@@ -997,4 +1004,9 @@
       render();
     });
 
-    switchTab(activeTab);
+    window.addEventListener('DOMContentLoaded', () => {
+      switchTab(activeTab);
+    });
+  </script>
+</body>
+</html>
