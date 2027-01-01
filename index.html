@@ -1278,19 +1278,14 @@
         );
         if (!reg) {
           try {
-            reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', {
-              scope: './',
-              updateViaCache: 'none'
-            });
+            reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
           } catch (regErr) {
-            // Takılı/bozuk eski kayıt varsa temizleyip tekrar dene
             for (const oldReg of regs) {
-              try { await oldReg.unregister(); } catch {}
+              try {
+                await oldReg.unregister();
+              } catch {}
             }
-            reg = await navigator.serviceWorker.register('./firebase-messaging-sw.js', {
-              scope: './',
-              updateViaCache: 'none'
-            });
+            reg = await navigator.serviceWorker.register('firebase-messaging-sw.js');
           }
         }
         if (reg.installing) {
