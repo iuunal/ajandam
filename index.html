@@ -1297,7 +1297,7 @@
         week.forEach((cellInfo, colIdx) => {
           const cell = document.createElement('div');
           if (!cellInfo.dateStr) {
-            cell.className = 'min-h-[82px] sm:min-h-[104px] rounded-xl bg-slate-50/50 border border-slate-100';
+            cell.className = 'min-h-[60px] sm:min-h-[72px] rounded-xl bg-slate-50/50 border border-slate-100';
             grid.appendChild(cell);
             return;
           }
@@ -1317,7 +1317,7 @@
           else if (totalCount === 3) intensityBg = 'bg-sky-200';
           else if (totalCount >= 4) intensityBg = 'bg-sky-300/80';
 
-          cell.className = `min-h-[82px] sm:min-h-[104px] rounded-xl p-1.5 border flex flex-col gap-1 cursor-pointer select-none transition ${intensityBg} ${
+          cell.className = `min-h-[60px] sm:min-h-[72px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none transition ${intensityBg} ${
             isSelected ? 'ring-2 ring-indigo-600 border-indigo-400' : isToday ? 'border-indigo-300' : 'border-slate-200/80 hover:border-indigo-300'
           }`;
 
@@ -1330,14 +1330,14 @@
           cell.appendChild(topRow);
 
           const chipsWrap = document.createElement('div');
-          chipsWrap.className = 'flex flex-col gap-0.5 overflow-hidden';
+          chipsWrap.className = 'flex flex-col gap-[2px] overflow-hidden';
 
           // 1) Saatli görevler en üstte
           dayTimed.slice(0, 2).forEach(t => {
             const info = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
             const chip = document.createElement('button');
             chip.type = 'button';
-            chip.className = 'calendar-chip w-full text-left px-1.5 py-0.5 rounded-md text-white text-[9px] sm:text-[10px] font-semibold truncate shadow-2xs';
+            chip.className = 'calendar-chip w-full text-left px-1 py-[1px] rounded text-white text-[9px] sm:text-[10px] font-semibold truncate shadow-2xs leading-tight';
             chip.style.backgroundColor = info.hex;
             chip.textContent = `${t.time} ${t.title}`;
             chip.addEventListener('click', (ev) => {
@@ -1355,7 +1355,7 @@
               const info = PRIORITY_MAP[taskAtLane.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'calendar-chip w-full text-left px-1.5 py-0.5 rounded-md text-white text-[9px] sm:text-[10px] font-semibold truncate opacity-90';
+              chip.className = 'calendar-chip w-full text-left px-1 py-[1px] rounded text-white text-[9px] sm:text-[10px] font-semibold truncate opacity-90 leading-tight';
               chip.style.backgroundColor = info.hex;
               chip.textContent = taskAtLane.title;
               chip.addEventListener('click', (ev) => {
@@ -1365,7 +1365,7 @@
               chipsWrap.appendChild(chip);
             } else {
               const spacer = document.createElement('div');
-              spacer.className = 'h-[18px] sm:h-[20px]';
+              spacer.className = 'h-[14px] sm:h-[16px]';
               chipsWrap.appendChild(spacer);
             }
           }
@@ -1375,7 +1375,7 @@
             const info = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
             const chip = document.createElement('button');
             chip.type = 'button';
-            chip.className = 'calendar-chip w-full text-left px-1.5 py-0.5 rounded-md text-white text-[9px] sm:text-[10px] font-semibold truncate';
+            chip.className = 'calendar-chip w-full text-left px-1 py-[1px] rounded text-white text-[9px] sm:text-[10px] font-semibold truncate leading-tight';
             chip.style.backgroundColor = info.hex;
             chip.textContent = t.title;
             chip.addEventListener('click', (ev) => {
@@ -1702,6 +1702,25 @@
     });
     document.getElementById('taskReminderSelect').addEventListener('change', (e) => {
       document.getElementById('customReminderWrap').classList.toggle('hidden', e.target.value !== 'custom');
+    });
+
+    // Görev türü seçildiğinde başlık boşsa veya önceki varsayılan türse otomatik doldur
+    const TASK_TYPE_LABELS = {
+      exam: 'Sınav',
+      meeting: 'Toplantı',
+      task: 'Görev',
+      other: ''
+    };
+    document.querySelectorAll('input[name="taskType"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        const titleInput = document.getElementById('taskTitle');
+        if (!titleInput) return;
+        const currentVal = titleInput.value.trim();
+        const isAutoLabel = Object.values(TASK_TYPE_LABELS).includes(currentVal);
+        if (!currentVal || isAutoLabel) {
+          titleInput.value = TASK_TYPE_LABELS[e.target.value] || '';
+        }
+      });
     });
 
     // Mini takvimler
