@@ -32,59 +32,59 @@
   </header>
 
   <!-- Ana İçerik -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-3 space-y-3">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-2 space-y-2">
     <!-- Özet Kartları -->
     <section class="grid grid-cols-3 gap-2">
-      <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-2.5">
+      <div class="bg-sky-50 border border-sky-200/80 rounded-2xl p-2">
         <p class="text-[11px] text-sky-600 font-medium">Toplam Görev</p>
-        <p id="statTotal" class="text-lg font-bold text-sky-700">0</p>
+        <p id="statTotal" class="text-base sm:text-lg font-bold text-sky-700 leading-tight">0</p>
       </div>
-      <div class="bg-rose-50 border border-rose-200/80 rounded-2xl p-2.5">
+      <div class="bg-rose-50 border border-rose-200/80 rounded-2xl p-2">
         <p class="text-[11px] text-rose-600 font-medium">Aktif Görev</p>
-        <p id="statActive" class="text-lg font-bold text-rose-700">0</p>
+        <p id="statActive" class="text-base sm:text-lg font-bold text-rose-700 leading-tight">0</p>
       </div>
-      <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-2.5">
+      <div class="bg-emerald-50 border border-emerald-200/80 rounded-2xl p-2">
         <p class="text-[11px] text-emerald-600 font-medium">Tamamlanan</p>
-        <p id="statCompleted" class="text-lg font-bold text-emerald-700">0</p>
+        <p id="statCompleted" class="text-base sm:text-lg font-bold text-emerald-700 leading-tight">0</p>
       </div>
     </section>
 
     <!-- Sekmeler & Arama -->
-    <section class="bg-white/90 border border-indigo-100 rounded-2xl p-2 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <div class="inline-flex bg-indigo-50 p-1 rounded-xl">
-        <button id="tabList" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-700 transition">Liste</button>
-        <button id="tabCalendar" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-white text-indigo-700 shadow-sm transition">Aylık Takvim</button>
-        <button id="tabMultiMonth" type="button" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-indigo-700 transition">Toplu Görünüm</button>
+    <section class="bg-white/90 border border-indigo-100 rounded-2xl p-1.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+      <div class="inline-flex bg-indigo-50 p-0.5 rounded-xl">
+        <button id="tabList" type="button" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-indigo-700 transition">Liste</button>
+        <button id="tabCalendar" type="button" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium bg-white text-indigo-700 shadow-sm transition">Aylık Takvim</button>
+        <button id="tabMultiMonth" type="button" class="px-2.5 py-1 rounded-lg text-xs sm:text-sm font-medium text-slate-600 hover:text-indigo-700 transition">Toplu Görünüm</button>
       </div>
-      <input id="searchInput" type="text" placeholder="Görev ara..." class="px-3 py-1.5 text-sm bg-indigo-50/40 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300" />
+      <input id="searchInput" type="text" placeholder="Görev ara..." class="px-3 py-1 text-xs sm:text-sm bg-indigo-50/40 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300" />
     </section>
 
     <!-- Liste Görünümü -->
     <section id="listView" class="hidden space-y-2.5"></section>
 
     <!-- Aylık Takvim Görünümü -->
-    <section id="calendarView" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+    <section id="calendarView" class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm space-y-1.5">
       <div class="flex items-center justify-between gap-2">
-        <h2 id="calendarMonthTitle" class="text-base font-bold text-slate-900">Ocak 2027</h2>
-        <div class="inline-flex items-center gap-1 p-1 rounded-2xl bg-indigo-50/90 border border-indigo-200/80 shadow-xs">
-          <button id="btnPrevMonth" type="button" aria-label="Önceki Ay" class="w-9 h-8 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 active:scale-95 text-indigo-700 text-sm font-bold shadow-2xs transition flex items-center justify-center">‹</button>
-          <button id="btnTodayMonth" type="button" class="px-3 h-8 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-900 text-xs font-bold shadow-2xs transition">Bugün</button>
-          <button id="btnNextMonth" type="button" aria-label="Sonraki Ay" class="w-9 h-8 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 active:scale-95 text-indigo-700 text-sm font-bold shadow-2xs transition flex items-center justify-center">›</button>
+        <h2 id="calendarMonthTitle" class="text-sm sm:text-base font-bold text-slate-900">Ocak 2027</h2>
+        <div class="inline-flex items-center gap-1 p-0.5 rounded-2xl bg-indigo-50/90 border border-indigo-200/80 shadow-xs">
+          <button id="btnPrevMonth" type="button" aria-label="Önceki Ay" class="w-8 h-7 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 active:scale-95 text-indigo-700 text-sm font-bold shadow-2xs transition flex items-center justify-center">‹</button>
+          <button id="btnTodayMonth" type="button" class="px-2.5 h-7 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-100 text-indigo-900 text-xs font-bold shadow-2xs transition">Bugün</button>
+          <button id="btnNextMonth" type="button" aria-label="Sonraki Ay" class="w-8 h-7 rounded-xl bg-white border border-indigo-200 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 active:scale-95 text-indigo-700 text-sm font-bold shadow-2xs transition flex items-center justify-center">›</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-500">
+      <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-slate-500">
         <div>Pzt</div><div>Sal</div><div>Çar</div><div>Per</div><div>Cum</div><div>Cmt</div><div>Paz</div>
       </div>
-      <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+      <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
 
       <!-- Bugünün Görevleri Alt Paneli -->
-      <div class="pt-3 border-t border-slate-100 space-y-2">
+      <div class="pt-2 border-t border-slate-100 space-y-1.5">
         <div class="flex items-center justify-between">
-          <h3 id="selectedDayTitle" class="text-sm font-bold text-slate-900">Bugünün Görevleri</h3>
-          <button id="btnSelectedDayAdd" type="button" class="px-3 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">+ Bu Güne Ekle</button>
+          <h3 id="selectedDayTitle" class="text-xs sm:text-sm font-bold text-slate-900">Bugünün Görevleri</h3>
+          <button id="btnSelectedDayAdd" type="button" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">+ Bu Güne Ekle</button>
         </div>
-        <div id="selectedDayTasks" class="space-y-1.5"></div>
+        <div id="selectedDayTasks" class="space-y-1 max-h-24 overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
@@ -487,7 +487,7 @@
             bg = 'bg-rose-50/40';
           }
 
-          cell.className = `min-h-[68px] sm:min-h-[104px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none touch-none transition ${bg} ${
+          cell.className = `min-h-[54px] sm:min-h-[76px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none touch-none transition ${bg} ${
             isInRange ? 'ring-2 ring-violet-500 border-violet-400 bg-violet-50/80' :
             isSelected ? 'ring-2 ring-indigo-600 border-indigo-400' :
             holiday ? (isHalf ? 'border-amber-200' : 'border-amber-400') :
