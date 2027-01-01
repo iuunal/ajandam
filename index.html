@@ -95,7 +95,7 @@
 
   <!-- Üst Başlık / Navbar -->
   <header class="sticky top-0 z-30 bg-white/85 backdrop-blur-md border-b border-indigo-100/80 shadow-xs">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="max-w-5xl mx-auto px-4 py-2 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-sm">
           <!-- Takvim SVG İkonu -->
@@ -147,33 +147,33 @@
   </header>
 
   <!-- Ana İçerik -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-3 space-y-3">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-4 py-2 space-y-2">
 
     <!-- Hızlı Özet Kartları (Sadeleştirilmiş 3 Kart) -->
-    <section class="grid grid-cols-3 gap-2.5">
-      <div class="bg-gradient-to-br from-indigo-500 to-violet-600 text-white rounded-2xl p-2.5 shadow-sm">
-        <p class="text-xs text-indigo-100 font-medium">Toplam Görev</p>
-        <p id="statTotal" class="text-xl font-bold mt-0.5">0</p>
+    <section class="grid grid-cols-3 gap-2">
+      <div class="bg-gradient-to-br from-indigo-500 to-violet-600 text-white rounded-2xl p-2 shadow-sm">
+        <p class="text-[11px] text-indigo-100 font-medium">Toplam Görev</p>
+        <p id="statTotal" class="text-lg font-bold leading-tight">0</p>
       </div>
-      <div class="bg-gradient-to-br from-rose-500 to-orange-500 text-white rounded-2xl p-2.5 shadow-sm">
-        <p class="text-xs text-rose-100 font-medium">Aktif Görev</p>
-        <p id="statActive" class="text-xl font-bold mt-0.5">0</p>
+      <div class="bg-gradient-to-br from-rose-500 to-orange-500 text-white rounded-2xl p-2 shadow-sm">
+        <p class="text-[11px] text-rose-100 font-medium">Aktif Görev</p>
+        <p id="statActive" class="text-lg font-bold leading-tight">0</p>
       </div>
-      <div class="bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-2xl p-2.5 shadow-sm">
-        <p class="text-xs text-emerald-100 font-medium">Tamamlanan</p>
-        <p id="statCompleted" class="text-xl font-bold mt-0.5">0</p>
+      <div class="bg-gradient-to-br from-emerald-500 to-teal-500 text-white rounded-2xl p-2 shadow-sm">
+        <p class="text-[11px] text-emerald-100 font-medium">Tamamlanan</p>
+        <p id="statCompleted" class="text-lg font-bold leading-tight">0</p>
       </div>
     </section>
 
-    <!-- Görünüm Sekmeleri & Arama/Filtre Barı -->
-    <section class="bg-white/90 backdrop-blur border border-indigo-100 rounded-2xl p-3 shadow-sm space-y-2.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <!-- Görünüm Sekmeleri & Arama Barı -->
+    <section class="bg-white/90 backdrop-blur border border-indigo-100 rounded-2xl p-2 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <!-- Sekmeler -->
         <div class="inline-flex bg-indigo-50/80 p-1 rounded-xl w-full sm:w-auto">
-          <button id="tabList" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition text-slate-600 hover:text-indigo-700">
+          <button id="tabList" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-medium transition text-slate-600 hover:text-indigo-700">
             Liste Görünümü
           </button>
-          <button id="tabCalendar" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition bg-white text-indigo-700 shadow-sm">
+          <button id="tabCalendar" class="flex-1 sm:flex-none px-4 py-1.5 rounded-lg text-sm font-medium transition bg-white text-indigo-700 shadow-sm">
             Aylık Takvim
           </button>
         </div>
@@ -183,32 +183,7 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.65a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input id="searchInput" type="text" placeholder="Görev veya not ara..." class="w-full pl-9 pr-3 py-2 text-sm bg-indigo-50/40 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300 transition" />
-        </div>
-      </div>
-
-      <!-- Sade Filtreler -->
-      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
-        <!-- Öncelik Filtresi -->
-        <select id="priorityFilter" class="px-3 py-2 text-xs font-medium bg-indigo-50/40 border border-indigo-100 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300">
-          <option value="all">Tüm Öncelikler</option>
-          <option value="high">Yüksek Öncelik</option>
-          <option value="med">Orta Öncelik</option>
-          <option value="low">Düşük Öncelik</option>
-        </select>
-
-        <!-- Durum Filtresi -->
-        <select id="statusFilter" class="px-3 py-2 text-xs font-medium bg-indigo-50/40 border border-indigo-100 rounded-xl text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-300">
-          <option value="all">Tümü (Aktif + Biten)</option>
-          <option value="active">Sadece Aktif</option>
-          <option value="completed">Tamamlananlar</option>
-        </select>
-
-        <!-- Renk Açıklaması (Legend) -->
-        <div class="hidden md:flex items-center gap-3 ml-auto text-[11px] font-medium text-slate-500">
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-600"></span> Yüksek</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span> Orta</span>
-          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Düşük</span>
+          <input id="searchInput" type="text" placeholder="Görev veya not ara..." class="w-full pl-9 pr-3 py-1.5 text-sm bg-indigo-50/40 border border-indigo-100 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-300 transition" />
         </div>
       </div>
     </section>
@@ -227,7 +202,7 @@
     </section>
 
     <!-- TAKVİM GÖRÜNÜMÜ -->
-    <section id="calendarView" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
+    <section id="calendarView" class="bg-white border border-slate-200 rounded-2xl p-2.5 shadow-sm space-y-2">
       <div class="flex items-center justify-between">
         <h2 id="calendarMonthTitle" class="text-base font-bold text-slate-900 capitalize">Ocak 2027</h2>
         <div class="flex items-center gap-1.5">
@@ -253,15 +228,6 @@
       <!-- Gün Hücreleri -->
       <div id="calendarGrid" class="grid grid-cols-7 gap-1.5">
         <!-- JS ile doldurulacak -->
-      </div>
-
-      <!-- Seçili Günün Görevleri -->
-      <div id="selectedDayPanel" class="pt-2 border-t border-slate-100 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <h3 id="selectedDayTitle" class="text-sm font-semibold text-slate-800">Seçili Gün Görevleri</h3>
-          <button id="btnAddOnSelectedDay" class="text-xs font-medium text-slate-700 hover:text-slate-900 underline">Bu güne görev ekle</button>
-        </div>
-        <div id="selectedDayTasks" class="space-y-2"></div>
       </div>
     </section>
 
@@ -464,6 +430,31 @@
 
   <!-- Bildirim (Toast) -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg transition"></div>
+
+  <!-- Seçili Gün Ajandası Modalı (Ayrı Sayfa Görünümü) -->
+  <div id="dayDetailModal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-lg max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-gradient-to-r from-indigo-50/80 to-white">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Günlük Ajanda</p>
+          <h2 id="dayDetailTitle" class="text-lg font-bold text-slate-900">1 Oca 2027</h2>
+        </div>
+        <button id="btnCloseDayDetail" type="button" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+      <div id="dayDetailTasks" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/50">
+        <!-- Seçili günün görevleri JS ile buraya gelecek -->
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-white flex items-center justify-between gap-3">
+        <button id="btnDayDetailCloseBottom" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Geri Dön</button>
+        <button id="btnDayDetailAdd" type="button" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+          <span>Bu Güne Görev Ekle</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Cihazlar Arası Anlık Eşitleme Modalı -->
   <div id="syncModal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
@@ -1093,7 +1084,7 @@
 
       for (let i = 0; i < startWeekday; i++) {
         const emptyCell = document.createElement('div');
-        emptyCell.className = 'min-h-[4.25rem] sm:min-h-[5.25rem] rounded-xl bg-slate-50/50';
+        emptyCell.className = 'min-h-[3.5rem] sm:min-h-[4.25rem] rounded-xl bg-slate-50/50';
         grid.appendChild(emptyCell);
       }
 
@@ -1106,7 +1097,7 @@
         const isSelected = dateStr === selectedCalendarDate;
 
         const cell = document.createElement('div');
-        cell.className = `group min-h-[4.25rem] sm:min-h-[5.25rem] p-1 rounded-xl border text-left flex flex-col justify-between gap-0.5 cursor-pointer transition ${
+        cell.className = `group min-h-[3.5rem] sm:min-h-[4.25rem] p-1 rounded-xl border text-left flex flex-col justify-between gap-0.5 cursor-pointer transition ${
           isSelected ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900' :
           isToday ? 'border-slate-400 bg-white hover:bg-slate-50' : 'border-slate-200 bg-white hover:bg-slate-50'
         }`;
@@ -1164,11 +1155,11 @@
 
           // Mobil: renkli noktalar
           const dots = document.createElement('div');
-          dots.className = 'flex sm:hidden flex-wrap gap-1';
+          dots.className = 'flex sm:hidden flex-wrap gap-0.5';
           dayTasks.slice(0, 8).forEach(t => {
             const info = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
             const dot = document.createElement('span');
-            dot.className = `w-2 h-2 rounded-full ${t.completed ? 'opacity-40' : ''}`;
+            dot.className = `w-1.5 h-1.5 rounded-full ${t.completed ? 'opacity-40' : ''}`;
             dot.style.backgroundColor = info.hex;
             dots.appendChild(dot);
           });
@@ -1176,31 +1167,44 @@
           cell.appendChild(itemsWrap);
         }
 
-        // Gün hücresine tıklayınca o gün seçili hale gelsin ve altta o günün ajandası görünsün
+        // Gün hücresine tıklayınca ayrı günlük ajanda ekranını aç
         cell.addEventListener('click', () => {
           selectedCalendarDate = dateStr;
           renderCalendarView();
-          const panel = document.getElementById('selectedDayPanel');
-          if (panel) {
-            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            panel.classList.remove('ring-2', 'ring-indigo-300', 'rounded-xl', 'bg-indigo-50/40', 'p-2');
-            panel.classList.add('ring-2', 'ring-indigo-300', 'rounded-xl', 'bg-indigo-50/40', 'p-2', 'transition-all');
-            setTimeout(() => panel.classList.remove('ring-2', 'ring-indigo-300', 'bg-indigo-50/40', 'p-2'), 900);
-          }
+          openDayDetailModal(dateStr);
         });
         grid.appendChild(cell);
       }
 
-      // Seçili günün görevlerini altta göster
-      document.getElementById('selectedDayTitle').textContent = `${formatDateTr(selectedCalendarDate)} Görevleri`;
-      const dayContainer = document.getElementById('selectedDayTasks');
-      dayContainer.innerHTML = '';
-      const selectedTasks = filtered.filter(t => isTaskOnDate(t, selectedCalendarDate));
-      if (selectedTasks.length === 0) {
-        dayContainer.innerHTML = `<p class="text-xs text-slate-400 py-2">Bu güne ait görev yok.</p>`;
-      } else {
-        selectedTasks.forEach(t => dayContainer.appendChild(createTaskCard(t)));
+      // Eğer günlük ajanda modalı açıksa içeriğini canlı güncelle
+      const dayDetailModal = document.getElementById('dayDetailModal');
+      if (dayDetailModal && !dayDetailModal.classList.contains('hidden')) {
+        renderDayDetailContent(selectedCalendarDate);
       }
+    }
+
+    function renderDayDetailContent(dateStr) {
+      document.getElementById('dayDetailTitle').textContent = formatDateTr(dateStr);
+      const container = document.getElementById('dayDetailTasks');
+      container.innerHTML = '';
+      const dayTasks = getFilteredTasks().filter(t => isTaskOnDate(t, dateStr));
+      if (dayTasks.length === 0) {
+        container.innerHTML = `<div class="text-center py-10 bg-white border border-dashed border-slate-300 rounded-2xl">
+          <p class="text-sm font-medium text-slate-500">Bu güne ait görev yok.</p>
+          <p class="text-xs text-slate-400 mt-1">Alttaki butonla yeni görev ekleyebilirsiniz.</p>
+        </div>`;
+      } else {
+        dayTasks.forEach(t => container.appendChild(createTaskCard(t)));
+      }
+    }
+
+    function openDayDetailModal(dateStr) {
+      renderDayDetailContent(dateStr);
+      document.getElementById('dayDetailModal').classList.remove('hidden');
+    }
+
+    function closeDayDetailModal() {
+      document.getElementById('dayDetailModal').classList.add('hidden');
     }
 
     // Modal içi mini takvim yardımcıları
@@ -1358,7 +1362,15 @@
     // Modal açma/kapama ve form kaydetme olayları
     document.getElementById('btnOpenAddModal').addEventListener('click', () => openModal(null, selectedCalendarDate || todayStr));
     document.getElementById('btnEmptyAdd').addEventListener('click', () => openModal(null, todayStr));
-    document.getElementById('btnAddOnSelectedDay').addEventListener('click', () => openModal(null, selectedCalendarDate));
+    document.getElementById('btnCloseDayDetail').addEventListener('click', closeDayDetailModal);
+    document.getElementById('btnDayDetailCloseBottom').addEventListener('click', closeDayDetailModal);
+    document.getElementById('btnDayDetailAdd').addEventListener('click', () => {
+      closeDayDetailModal();
+      openModal(null, selectedCalendarDate);
+    });
+    document.getElementById('dayDetailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dayDetailModal') closeDayDetailModal();
+    });
     document.getElementById('btnCloseModal').addEventListener('click', closeModal);
     document.getElementById('btnCancelModal').addEventListener('click', closeModal);
 
