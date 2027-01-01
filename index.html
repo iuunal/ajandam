@@ -1371,7 +1371,12 @@
     document.getElementById('btnCancelNotifyModal').addEventListener('click', () => document.getElementById('notifyModal').classList.add('hidden'));
     document.getElementById('btnRequestNotifyPerm').addEventListener('click', async () => {
       if (!('Notification' in window)) return;
-      try { await Notification.requestPermission(); } catch {}
+      try {
+        const perm = await Notification.requestPermission();
+        if (perm === 'granted' && typeof window.__ajandamRegisterPushToken === 'function') {
+          window.__ajandamRegisterPushToken();
+        }
+      } catch {}
       updateNotifyPermStatus();
     });
     document.getElementById('btnSaveNotifySettings').addEventListener('click', () => {
