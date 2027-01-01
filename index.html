@@ -25,7 +25,10 @@
     <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
       <div class="flex items-center gap-2.5">
         <img src="https://iuunal.github.io/ajandam/icon.png" alt="Ajandam" class="w-10 h-10 rounded-xl object-contain shadow-sm bg-white p-0.5" onerror="this.onerror=null;this.src='icon.png';" />
-        <h1 class="text-lg font-bold text-slate-900">Ajandam</h1>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg font-bold text-slate-900">Ajandam</h1>
+          <span id="syncBadge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Yerel</span>
+        </div>
       </div>
       <button id="btnOpenAddModal" type="button" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white text-sm font-medium shadow-sm transition">
         + Yeni Görev
@@ -86,7 +89,7 @@
           <h3 id="selectedDayTitle" class="text-xs sm:text-sm font-bold text-slate-900">Bugünün Görevleri</h3>
           <button id="btnSelectedDayAdd" type="button" class="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">+ Bu Güne Ekle</button>
         </div>
-        <div id="selectedDayTasks" class="space-y-1 max-h-24 overflow-y-auto pr-0.5"></div>
+        <div id="selectedDayTasks" class="space-y-1 max-h-28 overflow-y-auto pr-0.5"></div>
       </div>
     </section>
 
@@ -183,7 +186,7 @@
   <!-- Toast -->
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium shadow-lg"></div>
 
-  <!-- Türkiye Resmi Tatilleri -->
+  <!-- Türkiye Resmi Tatilleri & MEB Takvimi -->
   <script>
     const TR_HOLIDAYS = {
       '2026-01-01': 'Yılbaşı',
@@ -244,7 +247,6 @@
       '2028-02-25', '2028-05-04', '2028-10-28'
     ]);
 
-    // MEB 2026-2027 Eğitim Öğretim Yılı Çalışma ve Tatil Takvimi
     const MEB_CALENDAR_EVENTS = [
       { start: '2026-09-01', end: '2026-09-11', label: 'MEB Mesleki Çalışma', type: 'work' },
       { start: '2026-09-14', end: '2026-09-14', label: 'MEB 1. Dönem Başlangıcı', type: 'milestone' },
@@ -262,6 +264,7 @@
     }
   </script>
 
+  <!-- Ana Uygulama Mantığı -->
   <script>
     const STORAGE_KEY = 'ajandam_tasks_v1';
     const PRIORITY_MAP = {
@@ -270,7 +273,9 @@
       low:  { hex: '#059669', text: 'text-emerald-700', border: 'border-l-emerald-500' }
     };
 
-    const todayStr = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
     let tasks = [];
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -279,20 +284,54 @@
     } catch {
       tasks = [];
     }
+
     let activeTab = 'calendar';
     let searchQuery = '';
     let calendarDate = new Date();
     let multiMonthYear = new Date().getFullYear();
     let selectedCalendarDate = todayStr;
     let longPressTimer = null;
-    let longPressStartPos = null;
-    let longPressOpenedModal = false;
     let suppressNextDayClick = false;
     let isRangeSelecting = false;
     let rangeStartDate = null;
     let rangeEndDate = null;
     let pendingConflictTask = null;
     let pendingConflictEditId = null;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    function dateToStr(y, m, d) {
+      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function formatDateTr(dStr) {
+      if (dStr === todayStr) return 'Bugün';
+      const [y, m, d] = dStr.split('-');
+      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
+    }
+
+    function getFilteredTasks() {
+      const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
+      return tasks.filter(t => !q || (t.title || '').toLocaleLowerCase('tr-TR').includes(q));
+    }
+
+    function saveTasks() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch {}
+      if (typeof window.__ajandamPushCloud === 'function') {
+        window.__ajandamPushCloud(tasks);
+      }
+    }
 
     function clearConflictWarning() {
       pendingConflictTask = null;
@@ -323,33 +362,6 @@
       document.getElementById('taskModal').classList.add('hidden');
       render();
       showToast('Kaydedildi.');
-    }
-
-    function saveTasks() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => el.classList.add('hidden'), 2200);
-    }
-
-    function dateToStr(y, m, d) {
-      return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    }
-
-    function formatDateTr(dStr) {
-      if (dStr === todayStr) return 'Bugün';
-      const [y, m, d] = dStr.split('-');
-      const months = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
-      return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y}`;
-    }
-
-    function getFilteredTasks() {
-      const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
-      return tasks.filter(t => !q || (t.title || '').toLocaleLowerCase('tr-TR').includes(q));
     }
 
     function renderStats() {
@@ -394,14 +406,6 @@
         });
 
         const multiDay = weekTasks.filter(t => t.endDate && t.endDate > t.date);
-        const timedSingle = weekTasks
-          .filter(t => (!t.endDate || t.endDate <= t.date) && t.time)
-          .sort((a, b) => {
-            const timeCmp = (a.time || '').localeCompare(b.time || '');
-            if (timeCmp !== 0) return timeCmp;
-            const prioRank = { high: 0, med: 1, low: 2 };
-            return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
-          });
         const untimedSingle = weekTasks
           .filter(t => (!t.endDate || t.endDate <= t.date) && !t.time)
           .sort((a, b) => {
@@ -409,7 +413,6 @@
             return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
           });
 
-        // Hafta boyunca çok günlü görevlere sabit satır (lane) ata
         const multiLaneMap = new Map();
         const lanes = [];
         multiDay.forEach(task => {
@@ -433,7 +436,7 @@
         week.forEach((dStr, colIdx) => {
           const cell = document.createElement('div');
           if (!dStr) {
-            cell.className = 'min-h-[60px] rounded-xl bg-slate-50/50 border border-slate-100';
+            cell.className = 'min-h-[54px] rounded-xl bg-slate-50/50 border border-slate-100';
             grid.appendChild(cell);
             return;
           }
@@ -441,35 +444,25 @@
           const holiday = TR_HOLIDAYS[dStr] || '';
           const isHalf = TR_HALF_HOLIDAYS.has(dStr);
           const mebEvents = getMebEventsForDate(dStr);
-          const mebLabel = mebEvents[0]?.label || '';
-          const mebType = mebEvents[0]?.type || '';
           const isWeekend = colIdx === 5 || colIdx === 6;
           const isSelected = dStr === selectedCalendarDate;
           const isToday = dStr === todayStr;
           const isInRange = Boolean(rangeMin && rangeMax && dStr >= rangeMin && dStr <= rangeMax);
 
-          // Gün hücresindeki çok günlü, saatli ve saatsiz görevleri hesapla
           const dayTasks = weekTasks.filter(t => {
             const s = t.date;
             const e = t.endDate && t.endDate >= t.date ? t.endDate : t.date;
             return dStr >= s && dStr <= e;
           });
           const dayMulti = dayTasks.filter(t => t.endDate && t.endDate > t.date);
-          // Saatli görevleri (çok günlü olsa bile) her zaman saat sırasına göre en üst satırda topla
           const dayTimed = dayTasks
             .filter(t => Boolean(t.time))
-            .sort((a, b) => {
-              const timeCmp = (a.time || '').localeCompare(b.time || '');
-              if (timeCmp !== 0) return timeCmp;
-              const prioRank = { high: 0, med: 1, low: 2 };
-              return (prioRank[a.priority] ?? 1) - (prioRank[b.priority] ?? 1);
-            });
+            .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
           const dayTimedIds = new Set(dayTimed.map(t => t.id));
           const dayMultiUntimed = dayMulti.filter(t => !dayTimedIds.has(t.id));
           const dayUntimed = untimedSingle.filter(t => t.date === dStr && !dayTimedIds.has(t.id));
           const hasTasks = dayTasks.length > 0;
 
-          // Görev sayısına göre (1..4+) kademeli arka plan yoğunluğu hesapla
           const taskCount = dayTasks.length;
           const densityLevel = Math.min(taskCount, 4);
           let bg = 'bg-white';
@@ -484,74 +477,64 @@
               inlineBg = `rgba(245, 158, 11, ${alpha.toFixed(2)})`;
             }
           } else if (taskCount > 0) {
-            // Tatil renkleriyle karışmaması için mavi tonlarında kademeli koyulaşma
             const alphaMap = { 1: 0.12, 2: 0.24, 3: 0.38, 4: 0.56 };
             inlineBg = `rgba(30, 64, 175, ${alphaMap[densityLevel]})`;
+          } else if (mebEvents.length > 0) {
+            bg = 'bg-sky-50/80';
           } else if (isWeekend) {
             bg = 'bg-rose-50/40';
           }
 
-          cell.className = `min-h-[54px] sm:min-h-[76px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none touch-none transition ${bg} ${
+          cell.className = `min-h-[62px] sm:min-h-[82px] rounded-xl p-1 border flex flex-col gap-0.5 cursor-pointer select-none touch-none transition ${bg} ${
             isInRange ? 'ring-2 ring-violet-500 border-violet-400 bg-violet-50/80' :
             isSelected ? 'ring-2 ring-indigo-600 border-indigo-400' :
             holiday ? (isHalf ? 'border-amber-200' : 'border-amber-400') :
             isToday ? 'border-emerald-300' : 'border-slate-200/80'
           }`;
-          if (inlineBg && !isInRange) {
-            cell.style.backgroundColor = inlineBg;
-          }
+          if (inlineBg && !isInRange) cell.style.backgroundColor = inlineBg;
           cell.dataset.date = dStr;
 
           const topRow = document.createElement('div');
           topRow.className = 'flex items-center justify-between gap-0.5';
           const num = document.createElement('span');
-          num.className = `text-[10px] sm:text-xs font-bold px-1 py-0.5 rounded-md leading-none ${
+          num.className = `text-[10px] sm:text-xs font-bold px-1 rounded-md leading-tight ${
             isToday ? 'bg-emerald-600 text-white' :
             holiday ? 'text-amber-800' :
             isWeekend ? 'text-rose-600' : 'text-slate-700'
           }`;
-          num.textContent = String(dStr.split('-')[2].replace(/^0/, ''));
+          num.textContent = String(parseInt(dStr.split('-')[2], 10));
           topRow.appendChild(num);
 
           if (holiday && hasTasks) {
             const hBadge = document.createElement('span');
-            hBadge.className = 'text-[8px] px-1 rounded bg-amber-200/80 text-amber-950 font-semibold truncate max-w-[48px] leading-tight';
+            hBadge.className = 'text-[7px] sm:text-[8px] px-1 rounded bg-amber-200/80 text-amber-950 font-semibold truncate max-w-[44px]';
             hBadge.textContent = holiday;
             topRow.appendChild(hBadge);
-          } else if (mebLabel) {
-            const mBadge = document.createElement('span');
-            mBadge.className = `text-[8px] px-1 rounded font-semibold truncate max-w-[54px] leading-tight ${
-              mebType === 'break' ? 'bg-sky-100 text-sky-900' :
-              mebType === 'work' ? 'bg-violet-100 text-violet-900' : 'bg-indigo-100 text-indigo-900'
-            }`;
-            mBadge.textContent = mebLabel;
-            topRow.appendChild(mBadge);
           }
           cell.appendChild(topRow);
 
           if (holiday && !hasTasks) {
             const hBox = document.createElement('div');
-            hBox.className = 'my-auto text-center text-[8px] sm:text-[10px] font-semibold text-amber-900 leading-tight break-normal px-0.5';
+            hBox.className = 'my-auto text-center text-[7px] sm:text-[9px] font-semibold text-amber-900 leading-tight break-normal truncate px-0.5';
             hBox.textContent = holiday;
             cell.appendChild(hBox);
-          } else if (!hasTasks && mebLabel) {
-            const mBox = document.createElement('div');
-            mBox.className = `my-auto text-center text-[8px] sm:text-[9px] font-semibold leading-tight break-normal px-0.5 rounded py-0.5 ${
-              mebType === 'break' ? 'bg-sky-50 text-sky-800' :
-              mebType === 'work' ? 'bg-violet-50 text-violet-800' : 'bg-indigo-50 text-indigo-800'
-            }`;
-            mBox.textContent = mebLabel;
-            cell.appendChild(mBox);
           } else {
             const chipsWrap = document.createElement('div');
-            chipsWrap.className = 'flex flex-col gap-[1px] overflow-hidden';
-            // 1) Saatli görevler her zaman en üstte ve saat sırasına göre
+            chipsWrap.className = 'flex flex-col gap-0.5 overflow-hidden';
+
+            if (mebEvents.length > 0 && !hasTasks) {
+              const mebEl = document.createElement('div');
+              mebEl.className = 'px-1 py-0.5 rounded bg-sky-100/90 text-sky-900 text-[7px] sm:text-[8px] font-semibold truncate';
+              mebEl.textContent = mebEvents[0].label.replace(/^MEB\s*/i, '');
+              chipsWrap.appendChild(mebEl);
+            }
+
             const maxTimedSlots = Math.min(dayTimed.length, 2);
             dayTimed.slice(0, maxTimedSlots).forEach(t => {
               const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] text-white text-[7px] sm:text-[9px] font-medium truncate break-normal leading-[1.05] ring-1 ring-white/30';
+              chip.className = 'w-full text-left px-1 py-[1px] rounded text-white text-[7px] sm:text-[9px] font-semibold truncate leading-tight';
               chip.style.backgroundColor = p.hex;
               chip.textContent = `${t.time} ${t.title}`;
               chip.addEventListener('click', (ev) => {
@@ -561,15 +544,14 @@
               chipsWrap.appendChild(chip);
             });
 
-            // 2) Saatsiz çok günlü görevler hafta boyunca sabit satır hizasında
-            const maxMultiLane = Math.max(-1, ...dayMultiUntimed.map(t => multiLaneMap.get(t.id) ?? -1));
+            const maxMultiLane = Math.min(1, Math.max(-1, ...dayMultiUntimed.map(t => multiLaneMap.get(t.id) ?? -1)));
             for (let lane = 0; lane <= maxMultiLane; lane++) {
               const taskAtLane = dayMultiUntimed.find(t => multiLaneMap.get(t.id) === lane);
               if (taskAtLane) {
                 const p = PRIORITY_MAP[taskAtLane.priority] || PRIORITY_MAP.med;
                 const chip = document.createElement('button');
                 chip.type = 'button';
-                chip.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] text-white text-[7px] sm:text-[9px] font-medium truncate break-normal leading-[1.05] opacity-90';
+                chip.className = 'w-full text-left px-1 py-[1px] rounded text-white text-[7px] sm:text-[9px] font-semibold truncate leading-tight opacity-95';
                 chip.style.backgroundColor = p.hex;
                 chip.textContent = taskAtLane.title;
                 chip.addEventListener('click', (ev) => {
@@ -577,19 +559,14 @@
                   openEditModal(taskAtLane.id);
                 });
                 chipsWrap.appendChild(chip);
-              } else {
-                const spacer = document.createElement('div');
-                spacer.className = 'h-[11px] sm:h-[15px]';
-                chipsWrap.appendChild(spacer);
               }
             }
 
-            // 3) Saatsiz tek günlük görevler altta yer alır
-            dayUntimed.slice(0, 2).forEach(t => {
+            dayUntimed.slice(0, 1).forEach(t => {
               const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
               const chip = document.createElement('button');
               chip.type = 'button';
-              chip.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] text-white text-[7px] sm:text-[9px] font-medium truncate break-normal leading-[1.05]';
+              chip.className = 'w-full text-left px-1 py-[1px] rounded text-white text-[7px] sm:text-[9px] font-semibold truncate leading-tight';
               chip.style.backgroundColor = p.hex;
               chip.textContent = t.title;
               chip.addEventListener('click', (ev) => {
@@ -599,21 +576,18 @@
               chipsWrap.appendChild(chip);
             });
 
-            // Hücreye sığmayan görev varsa "+N" taşma göstergesi ekle
-            const shownTimedCount = maxTimedSlots;
             const shownMultiCount = dayMultiUntimed.filter(t => (multiLaneMap.get(t.id) ?? -1) <= maxMultiLane).length;
-            const shownUntimedCount = Math.min(dayUntimed.length, 2);
-            const hiddenCount = dayTasks.length - (shownTimedCount + shownMultiCount + shownUntimedCount);
+            const shownUntimedCount = Math.min(dayUntimed.length, 1);
+            const hiddenCount = dayTasks.length - (maxTimedSlots + shownMultiCount + shownUntimedCount);
             if (hiddenCount > 0) {
               const moreEl = document.createElement('button');
               moreEl.type = 'button';
-              moreEl.className = 'w-full text-left px-0.5 py-[1px] rounded-[3px] bg-slate-900/10 hover:bg-slate-900/20 text-slate-800 text-[7px] sm:text-[9px] font-bold leading-[1.05] transition';
+              moreEl.className = 'w-full text-left px-1 rounded bg-slate-900/10 hover:bg-slate-900/20 text-slate-900 text-[7px] sm:text-[8px] font-bold leading-tight';
               moreEl.textContent = `+${hiddenCount} daha`;
               moreEl.addEventListener('click', (ev) => {
                 ev.stopPropagation();
                 selectedCalendarDate = dStr;
                 renderCalendarView();
-                document.getElementById('selectedDayTasks')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
               });
               chipsWrap.appendChild(moreEl);
             }
@@ -621,16 +595,13 @@
             cell.appendChild(chipsWrap);
           }
 
-          // Basılı tutup (350ms) kaydırarak çoklu gün seçimi; görevli günde sürüklemeden bırakılırsa yeni görev modalı
           cell.addEventListener('contextmenu', (e) => e.preventDefault());
           cell.addEventListener('pointerdown', (e) => {
             if (e.target.closest('button')) return;
             suppressNextDayClick = false;
-            longPressOpenedModal = false;
-            longPressStartPos = { x: e.clientX, y: e.clientY, date: dStr, hasTasks };
             clearTimeout(longPressTimer);
             const startCandidate = dStr;
-            const dayHasTasks = hasTasks;
+            const hadTasks = hasTasks;
             try { cell.setPointerCapture(e.pointerId); } catch {}
             longPressTimer = setTimeout(() => {
               isRangeSelecting = true;
@@ -639,33 +610,33 @@
               suppressNextDayClick = true;
               try { navigator.vibrate?.(25); } catch {}
               renderCalendarView();
+              if (hadTasks) {
+                cell.dataset.longPressSameDay = '1';
+              }
             }, 350);
-          });
-          cell.addEventListener('pointermove', (e) => {
-            if (!longPressStartPos || isRangeSelecting) return;
-            const moved = Math.hypot(e.clientX - longPressStartPos.x, e.clientY - longPressStartPos.y);
-            if (moved > 10) {
-              clearTimeout(longPressTimer);
-              longPressStartPos = null;
-            }
           });
           cell.addEventListener('pointerenter', () => {
             if (!isRangeSelecting || !rangeStartDate) return;
             if (rangeEndDate !== dStr) {
+              delete cell.dataset.longPressSameDay;
               rangeEndDate = dStr;
               renderCalendarView();
             }
           });
           cell.addEventListener('pointerup', () => {
             clearTimeout(longPressTimer);
-            if (!isRangeSelecting && longPressStartPos && longPressStartPos.hasTasks) {
-              // 350ms dolmadan önce de görevli güne basılı tutma niyetiyle bırakılırsa değil, yalnızca uzun basımda açılsın
+            if (isRangeSelecting && rangeStartDate === dStr && cell.dataset.longPressSameDay === '1') {
+              delete cell.dataset.longPressSameDay;
+              isRangeSelecting = false;
+              rangeStartDate = null;
+              rangeEndDate = null;
+              selectedCalendarDate = dStr;
+              renderCalendarView();
+              openAddModal(dStr);
             }
-            longPressStartPos = null;
           });
           cell.addEventListener('pointercancel', () => {
             clearTimeout(longPressTimer);
-            longPressStartPos = null;
             isRangeSelecting = false;
             rangeStartDate = null;
             rangeEndDate = null;
@@ -699,7 +670,6 @@
         });
         window.addEventListener('pointerup', () => {
           clearTimeout(longPressTimer);
-          longPressStartPos = null;
           if (!isRangeSelecting) return;
           const start = rangeStartDate;
           const end = rangeEndDate || rangeStartDate;
@@ -727,64 +697,61 @@
       const container = document.getElementById('selectedDayTasks');
       container.innerHTML = '';
 
+      const holiday = TR_HOLIDAYS[selectedCalendarDate];
+      const isHalf = TR_HALF_HOLIDAYS.has(selectedCalendarDate);
+      const mebEvents = getMebEventsForDate(selectedCalendarDate);
+
+      if (holiday || mebEvents.length > 0) {
+        const infoBox = document.createElement('div');
+        infoBox.className = 'px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] font-semibold text-amber-950 space-y-0.5';
+        if (holiday) {
+          infoBox.innerHTML += `<div>${holiday}${isHalf ? ' (Yarım Gün Tatil)' : ' (Resmi Tatil)'}</div>`;
+        }
+        mebEvents.forEach(ev => {
+          infoBox.innerHTML += `<div class="text-sky-900">${ev.label}</div>`;
+        });
+        container.appendChild(infoBox);
+      }
+
       const list = getFilteredTasks().filter(t => {
         const s = t.date;
         const e = t.endDate && t.endDate >= t.date ? t.endDate : t.date;
         return selectedCalendarDate >= s && selectedCalendarDate <= e;
       });
 
-      const holiday = TR_HOLIDAYS[selectedCalendarDate] || '';
-      const isHalf = TR_HALF_HOLIDAYS.has(selectedCalendarDate);
-      const mebEvents = getMebEventsForDate(selectedCalendarDate);
-
-      // Resmi tatil / yarım gün ve MEB bilgilerini en üstte listele
-      if (holiday) {
-        const hInfo = document.createElement('div');
-        hInfo.className = `px-3 py-1.5 rounded-xl border text-xs font-bold ${
-          isHalf
-            ? 'bg-amber-50 border-amber-200 text-amber-900'
-            : 'bg-amber-100/90 border-amber-300 text-amber-950'
-        }`;
-        hInfo.textContent = `${holiday}${isHalf ? ' (Yarım Gün Tatil)' : ' (Resmi Tatil)'}`;
-        container.appendChild(hInfo);
-      }
-
-      if (mebEvents.length) {
-        mebEvents.forEach(ev => {
-          const info = document.createElement('div');
-          info.className = `px-3 py-1.5 rounded-xl border text-xs font-semibold ${
-            ev.type === 'break' ? 'bg-sky-50 border-sky-200 text-sky-900' :
-            ev.type === 'work' ? 'bg-violet-50 border-violet-200 text-violet-900' :
-            'bg-indigo-50 border-indigo-200 text-indigo-900'
-          }`;
-          info.textContent = `${ev.label} (${formatDateTr(ev.start)}${ev.end > ev.start ? ` - ${formatDateTr(ev.end)}` : ''})`;
-          container.appendChild(info);
-        });
-      }
-
-      if (!list.length && !holiday && !mebEvents.length) {
-        container.innerHTML = '<p class="text-xs text-slate-400 py-1">Bu gün için görev yok.</p>';
+      if (!list.length) {
+        const empty = document.createElement('p');
+        empty.className = 'text-xs text-slate-400 py-0.5';
+        empty.textContent = 'Bu gün için görev yok.';
+        container.appendChild(empty);
         return;
       }
 
       list.forEach(t => {
         const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
         const row = document.createElement('div');
-        row.className = `flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 border-l-4 ${p.border}`;
-        const remText = t.reminderEnabled ? `<span class="ml-3 text-[11px] text-slate-400 font-normal">${t.reminderMinutes} dk önce</span>` : '';
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 border-l-4 ${p.border}`;
+        const remText = t.reminderEnabled ? `<span class="ml-2 text-[10px] text-slate-400 font-normal">${t.reminderMinutes} dk önce</span>` : '';
         row.innerHTML = `
-          <div class="text-xs font-semibold truncate ${p.text}">
-            <span>${t.title}</span>
-            ${t.time ? `<span class="ml-1.5 opacity-80">${t.time}</span>` : ''}
-            ${remText}
-          </div>
+          <button type="button" class="flex items-center gap-2 text-left min-w-0 flex-1">
+            <input type="checkbox" ${t.completed ? 'checked' : ''} class="rounded cursor-pointer" />
+            <span class="text-xs font-semibold truncate ${p.text} ${t.completed ? 'line-through opacity-60' : ''}">
+              ${t.title}${t.time ? ` <span class="opacity-80">${t.time}</span>` : ''}${remText}
+            </span>
+          </button>
           <div class="flex items-center gap-1 flex-shrink-0">
-            <button type="button" class="p-1.5 rounded-lg hover:bg-slate-200/70 text-slate-600 text-xs" title="Düzenle">✎</button>
-            <button type="button" class="p-1.5 rounded-lg hover:bg-rose-100 text-rose-600 text-xs" title="Sil">✕</button>
+            <button type="button" class="p-1 rounded-lg hover:bg-slate-200/70 text-slate-600 text-xs" title="Düzenle">✎</button>
+            <button type="button" class="p-1 rounded-lg hover:bg-rose-100 text-rose-600 text-xs" title="Sil">✕</button>
           </div>
         `;
-        row.querySelectorAll('button')[0].addEventListener('click', () => openEditModal(t.id));
-        row.querySelectorAll('button')[1].addEventListener('click', () => {
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        checkbox.addEventListener('change', () => {
+          t.completed = checkbox.checked;
+          saveTasks();
+          render();
+        });
+        row.querySelectorAll('button')[1].addEventListener('click', () => openEditModal(t.id));
+        row.querySelectorAll('button')[2].addEventListener('click', () => {
           tasks = tasks.filter(x => x.id !== t.id);
           saveTasks();
           render();
@@ -813,12 +780,11 @@
         for (let i = 0; i < offset; i++) mini.appendChild(document.createElement('div'));
         for (let d = 1; d <= days; d++) {
           const dStr = dateToStr(multiMonthYear, m, d);
+          const colIdx = (offset + d - 1) % 7;
+          const isWeekend = colIdx === 5 || colIdx === 6;
           const holiday = TR_HOLIDAYS[dStr];
           const isHalf = TR_HALF_HOLIDAYS.has(dStr);
           const mebEvents = getMebEventsForDate(dStr);
-          const mebLabel = mebEvents[0]?.label || '';
-          const colIdx = (offset + d - 1) % 7;
-          const isWeekend = colIdx === 5 || colIdx === 6;
           const dayTasks = filtered.filter(t => {
             const s = t.date;
             const e = t.endDate && t.endDate >= t.date ? t.endDate : t.date;
@@ -827,12 +793,12 @@
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.title = [holiday, mebLabel, ...dayTasks.map(t => t.title)].filter(Boolean).join(' • ') || dStr;
+          btn.title = [holiday, ...mebEvents.map(ev => ev.label), ...dayTasks.map(t => t.title)].filter(Boolean).join(' • ') || dStr;
           const isToday = dStr === todayStr;
           btn.className = `h-7 rounded text-[10px] font-semibold flex flex-col items-center justify-center leading-none transition ${
             isToday ? 'bg-emerald-600 text-white ring-1 ring-emerald-700' :
             holiday ? (isHalf ? 'bg-amber-100 text-amber-800 ring-1 ring-amber-300' : 'bg-amber-300/80 text-amber-950 ring-1 ring-amber-400') :
-            mebLabel ? (mebEvents[0].type === 'break' ? 'bg-sky-100 text-sky-900 ring-1 ring-sky-200' : 'bg-violet-100 text-violet-900 ring-1 ring-violet-200') :
+            mebEvents.length > 0 ? 'bg-sky-100 text-sky-900 ring-1 ring-sky-200' :
             isWeekend ? 'bg-pink-100/90 text-rose-700 ring-1 ring-pink-200' :
             'bg-white text-slate-700 hover:bg-indigo-50'
           }`;
@@ -877,11 +843,11 @@
       list.forEach(t => {
         const p = PRIORITY_MAP[t.priority] || PRIORITY_MAP.med;
         const card = document.createElement('div');
-        card.className = `bg-white border border-slate-200 rounded-2xl p-3 border-l-4 ${p.border} flex items-center justify-between`;
+        card.className = `bg-white border border-slate-200 rounded-2xl p-3 border-l-4 ${p.border} flex items-center justify-between cursor-pointer`;
         const rangeLabel = (t.endDate && t.endDate > t.date)
           ? ` (${formatDateTr(t.date)} - ${formatDateTr(t.endDate)})`
           : '';
-        card.innerHTML = `<div><p class="text-sm font-bold text-slate-900">${t.title}</p><p class="text-xs text-slate-500">${formatDateTr(t.date)}${rangeLabel} ${t.time || ''}</p></div>`;
+        card.innerHTML = `<div><p class="text-sm font-bold text-slate-900 ${t.completed ? 'line-through opacity-60' : ''}">${t.title}</p><p class="text-xs text-slate-500">${formatDateTr(t.date)}${rangeLabel} ${t.time || ''}</p></div>`;
         card.addEventListener('click', () => openEditModal(t.id));
         view.appendChild(card);
       });
@@ -900,8 +866,6 @@
       document.getElementById('calendarView').classList.toggle('hidden', tab !== 'calendar');
       document.getElementById('multiMonthView').classList.toggle('hidden', tab !== 'multi');
 
-      const activeCls = ['bg-white', 'text-indigo-700', 'shadow-sm'];
-      const inactiveCls = ['text-slate-600', 'hover:text-indigo-700'];
       const tabs = {
         list: document.getElementById('tabList'),
         calendar: document.getElementById('tabCalendar'),
@@ -915,8 +879,6 @@
         el.classList.toggle('shadow-sm', isActive);
         el.classList.toggle('text-slate-600', !isActive);
         el.classList.toggle('hover:text-indigo-700', !isActive);
-        void activeCls;
-        void inactiveCls;
       });
       render();
     }
@@ -957,7 +919,6 @@
 
     const TYPE_LABELS = { exam: 'Sınav', meeting: 'Toplantı', task: 'Görev', other: '' };
 
-    // Türkçe karakter kurallarına göre her kelimenin ilk harfini büyük yapar
     function toTitleCaseTr(str) {
       return str.replace(/(^|\s+)([a-zçğıöşü])/gu, (match, space, ch) => {
         const upper = ch === 'i' ? 'İ' : ch.toLocaleUpperCase('tr-TR');
@@ -991,21 +952,13 @@
           document.querySelector('input[name="taskPriority"][value="high"]').checked = true;
           document.getElementById('taskReminderEnabled').checked = true;
           document.getElementById('taskReminderSelect').value = '45';
-          if (!timeInput.value) {
-            timeInput.value = '09:00';
-          }
+          if (!timeInput.value) timeInput.value = '09:00';
         } else if (e.target.value === 'task') {
           document.querySelector('input[name="taskPriority"][value="med"]').checked = true;
-          if (!document.getElementById('editTaskId').value) {
-            timeInput.value = '';
-          }
-        } else if (e.target.value === 'other') {
+          if (!document.getElementById('editTaskId').value) timeInput.value = '';
+        } else {
           document.querySelector('input[name="taskPriority"][value="low"]').checked = true;
-          if (!document.getElementById('editTaskId').value) {
-            timeInput.value = '';
-          }
-        } else if (!document.getElementById('editTaskId').value) {
-          timeInput.value = '';
+          if (!document.getElementById('editTaskId').value) timeInput.value = '';
         }
       });
     });
@@ -1098,7 +1051,6 @@
       render();
     });
 
-    // Aylık takvimde yatay kaydırma (swipe) ile ay geçişi (çoklu gün seçimiyle çakışmaz)
     const calendarSection = document.getElementById('calendarView');
     if (calendarSection) {
       let swipeStartX = 0;
@@ -1124,11 +1076,7 @@
         const dx = e.clientX - swipeStartX;
         const dy = e.clientY - swipeStartY;
         if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          if (dx < 0) {
-            calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + 1, 1);
-          } else {
-            calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() - 1, 1);
-          }
+          calendarDate = new Date(calendarDate.getFullYear(), calendarDate.getMonth() + (dx < 0 ? 1 : -1), 1);
           renderCalendarView();
         }
       }, { passive: true });
@@ -1138,9 +1086,125 @@
       });
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      switchTab(activeTab);
-    });
+    // Firebase köprüsü için dış arayüz
+    window.__ajandamApplyRemoteTasks = function (remoteTasks) {
+      tasks = Array.isArray(remoteTasks) ? remoteTasks : [];
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      } catch {}
+      render();
+    };
+    window.__ajandamGetTasks = function () {
+      return tasks;
+    };
+
+    switchTab(activeTab);
+  </script>
+
+  <!-- Firebase Ortak Senkronizasyon (ajandam-665bb) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAu0Kmvk6a0E4v7UydLqNBnYLN0dPb78wo",
+      authDomain: "ajandam-665bb.firebaseapp.com",
+      projectId: "ajandam-665bb",
+      storageBucket: "ajandam-665bb.firebasestorage.app",
+      messagingSenderId: "1062393890132"
+    };
+
+    const APP_ID = "ajandam-665bb";
+    const SHARED_ROOM_ID = "ortak-ajanda";
+
+    const badge = document.getElementById("syncBadge");
+    function setBadge(text, cls) {
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = `text-[10px] font-semibold px-2 py-0.5 rounded-full ${cls}`;
+    }
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isApplyingRemote = false;
+
+    function getSharedDocRef() {
+      return doc(db, "artifacts", APP_ID, "public", "data", "ajandam_sync", SHARED_ROOM_ID);
+    }
+
+    window.__ajandamPushCloud = async function (list) {
+      if (!db || !currentUser || isApplyingRemote) return;
+      try {
+        setBadge("Kaydediliyor...", "bg-amber-100 text-amber-800");
+        await setDoc(getSharedDocRef(), {
+          tasks: Array.isArray(list) ? list : [],
+          updatedAt: Date.now(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        setBadge("Bulut Aktif", "bg-emerald-100 text-emerald-800");
+      } catch (err) {
+        console.warn("Buluta kaydetme hatası:", err);
+        setBadge("Yerel", "bg-slate-100 text-slate-600");
+      }
+    };
+
+    async function initCloudSync() {
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        await signInAnonymously(auth);
+        currentUser = auth.currentUser;
+        setBadge("Bulut Aktif", "bg-emerald-100 text-emerald-800");
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+        });
+
+        const docRef = getSharedDocRef();
+        const snap = await getDoc(docRef);
+        const localTasks = typeof window.__ajandamGetTasks === "function" ? window.__ajandamGetTasks() : [];
+
+        if (snap.exists()) {
+          const remoteTasks = Array.isArray(snap.data()?.tasks) ? snap.data().tasks : [];
+          if (remoteTasks.length > 0) {
+            isApplyingRemote = true;
+            window.__ajandamApplyRemoteTasks?.(remoteTasks);
+            isApplyingRemote = false;
+          } else if (localTasks.length > 0) {
+            await window.__ajandamPushCloud(localTasks);
+          }
+        } else if (localTasks.length > 0) {
+          await window.__ajandamPushCloud(localTasks);
+        }
+
+        onSnapshot(
+          docRef,
+          (snapshot) => {
+            if (!snapshot.exists()) return;
+            const remoteTasks = Array.isArray(snapshot.data()?.tasks) ? snapshot.data().tasks : [];
+            const localList = typeof window.__ajandamGetTasks === "function" ? window.__ajandamGetTasks() : [];
+            if (JSON.stringify(localList) !== JSON.stringify(remoteTasks)) {
+              isApplyingRemote = true;
+              window.__ajandamApplyRemoteTasks?.(remoteTasks);
+              isApplyingRemote = false;
+            }
+          },
+          (err) => {
+            console.warn("Canlı senkronizasyon dinleme hatası:", err);
+            setBadge("Yerel", "bg-slate-100 text-slate-600");
+          }
+        );
+      } catch (err) {
+        console.warn("Firebase başlatılamadı, yerel mod aktif:", err);
+        setBadge("Yerel", "bg-slate-100 text-slate-600");
+      }
+    }
+
+    initCloudSync();
   </script>
 </body>
 </html>
